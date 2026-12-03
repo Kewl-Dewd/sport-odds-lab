@@ -29,6 +29,7 @@ export type Database = {
           seats_used: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -71,6 +72,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bet_id: string
           class_id?: string | null
@@ -141,6 +143,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bet_type?: string
           class_id?: string | null
@@ -236,6 +239,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           class_id: string
@@ -277,6 +281,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           completed_at?: string
@@ -334,6 +339,7 @@ export type Database = {
           updated_at: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           body_md?: string
           class_id: string
@@ -398,6 +404,7 @@ export type Database = {
           member_role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bankroll?: number
           class_id: string
@@ -426,7 +433,7 @@ export type Database = {
       }
       class_quiz_attempts: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           class_id: string
           correct: number
           created_at: string
@@ -436,8 +443,9 @@ export type Database = {
           total: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          answers?: Json
+          answers?: NonNullable<Json>
           class_id: string
           correct: number
           created_at?: string
@@ -448,7 +456,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           class_id?: string
           correct?: number
           created_at?: string
@@ -486,6 +494,7 @@ export type Database = {
           starts_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           created_at?: string
@@ -554,6 +563,7 @@ export type Database = {
           term: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           allow_self_join?: boolean
           allowed_bet_kinds?: string[] | null
@@ -610,6 +620,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code_id: string
           created_at?: string
@@ -643,6 +654,7 @@ export type Database = {
           message: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           contact_email?: string | null
@@ -666,19 +678,20 @@ export type Database = {
           cache_key: string
           expires_at: string
           fetched_at: string
-          payload: Json
+          payload: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
           expires_at: string
           fetched_at?: string
-          payload: Json
+          payload: NonNullable<Json>
         }
         Update: {
           cache_key?: string
           expires_at?: string
           fetched_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -688,6 +701,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           note?: string | null
@@ -709,6 +723,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -752,6 +767,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           away_team?: string
           bet_kinds?: string[]
@@ -825,6 +841,7 @@ export type Database = {
           lesson_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string
           class_id?: string | null
@@ -868,6 +885,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body_md?: string
           created_at?: string
@@ -902,6 +920,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bankroll?: number
           class_id: string
@@ -950,6 +969,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents?: number | null
           created_at?: string
@@ -984,6 +1004,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -1007,6 +1028,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1031,6 +1053,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active_seconds?: number
           ended_at?: string | null
@@ -1102,9 +1125,9 @@ export type Database = {
           wins: number
         }[]
       }
-      generate_join_code: { Args: never; Returns: string }
+      generate_join_code: { Args: Record<PropertyKey, never>; Returns: string }
       get_user_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           display_name: string
           email: string
@@ -1129,10 +1152,10 @@ export type Database = {
       }
       is_class_member: { Args: { _class_id: string }; Returns: boolean }
       is_class_owner: { Args: { _class_id: string }; Returns: boolean }
-      is_platform_admin: { Args: never; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       join_class_by_code: { Args: { _code: string }; Returns: Json }
       platform_classes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           bet_count: number
           class_id: string
@@ -1148,7 +1171,7 @@ export type Database = {
         }[]
       }
       platform_directory: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           bets_placed: number
           classes_joined: number
