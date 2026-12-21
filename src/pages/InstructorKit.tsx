@@ -10,6 +10,8 @@ import { gradeWeightsFrom, syllabusWeights } from "@/lib/gradebook";
 import { CURRICULUM, findCurriculumModule } from "@/data/curriculum";
 import { LESSON_DESIGN, moduleQuiz } from "@/data/lessonDesign";
 import { WEEKLY_CHECK_WEEKS, weeklyCheck } from "@/data/lessonDesign/weeklyChecks";
+import { WEEK_DISCUSSIONS } from "@/data/weekDiscussions";
+import { useAuth } from "@/context/AuthContext";
 import { fillDesign, fillPlaceholders } from "@/lib/classSettings";
 
 // Until a class is chosen the kit shows the general wording.
@@ -30,6 +32,7 @@ function PrintBar({ label }: { label: string }) {
 export default function InstructorKit() {
   // Same class the Gradebook opens on, so both show one grading scheme.
   const { data: classes = [] } = useMyClasses();
+  const { viewAsStudent } = useAuth();
   const weights = gradeWeightsFrom(classes[0]);
   return (
     <div className="container space-y-6 py-6">
@@ -102,7 +105,11 @@ export default function InstructorKit() {
           {COURSE_WEEKS.map((w) => (
             <Card key={w.week} className="break-inside-avoid">
               <CardHeader className="pb-2"><CardTitle className="text-base">Week {w.week}: {w.title}</CardTitle><CardDescription>In-class activity: {w.activity}</CardDescription></CardHeader>
-              <CardContent><ol className="list-decimal space-y-0.5 pl-5 text-sm">{w.slides.map((s) => <li key={s}>{fill(s)}</li>)}</ol></CardContent>
+              <CardContent><ol className="list-decimal space-y-0.5 pl-5 text-sm">{w.slides.map((s) => <li key={s}>{fill(s)}</li>)}
+                {WEEK_DISCUSSIONS[w.week] && <li>Group discussion: {fill(WEEK_DISCUSSIONS[w.week].discussion)}</li>}
+                {/* The debrief is the answer key: staff only, never in Student view. */}
+                {WEEK_DISCUSSIONS[w.week] && !viewAsStudent && <li>Debrief: {fill(WEEK_DISCUSSIONS[w.week].debrief)}</li>}
+              </ol></CardContent>
             </Card>
           ))}
         </TabsContent>

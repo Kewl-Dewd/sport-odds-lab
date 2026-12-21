@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { LESSON_DESIGN, moduleQuiz, scoreQuiz } from "@/data/lessonDesign";
 import { COURSE_WEEKS } from "@/data/courseKit";
+import { WEEK_DISCUSSIONS } from "@/data/weekDiscussions";
+import { findCurriculumModule } from "@/data/curriculum";
 import { courseModuleNumber, courseTopicForLesson, courseWeekForLesson, formatMinutes, FULL_COURSE_ENTRIES, isCourseLessonVisible, missingCourseEntries } from "./defaultCourse";
 import { WEEKLY_CHECK_SIZE, WEEKLY_CHECK_WEEKS, weeklyCheck } from "@/data/lessonDesign/weeklyChecks";
 
@@ -55,6 +57,24 @@ describe("default 15-week course", () => {
     expect(COURSE_WEEKS.filter((w) => w.weeklyCheck).map((w) => w.week)).toEqual(WEEKLY_CHECK_WEEKS);
     expect(WEEKLY_CHECK_WEEKS).toEqual([3, 5, 6, 9, 11, 12]);
     expect(WEEKLY_CHECK_SIZE).toBe(5);
+  });
+
+  it("ends every week's slide outline with a group discussion and a debrief", () => {
+    for (const w of COURSE_WEEKS) {
+      expect(WEEK_DISCUSSIONS[w.week].discussion.length).toBeGreaterThan(0);
+      expect(WEEK_DISCUSSIONS[w.week].debrief.length).toBeGreaterThan(0);
+    }
+    expect(Object.keys(WEEK_DISCUSSIONS)).toHaveLength(15);
+    expect(WEEK_DISCUSSIONS[5].debrief).toBe("Calgary 43.5% implied, Edmonton 60.0% implied, total 103.5%. The extra 3.5% is the vig. Fair chances are about 42% and 58%.");
+    expect(WEEK_DISCUSSIONS[15].discussion).toBe("The class book finished ahead even though some students made money. Explain why using ideas from this course.");
+  });
+
+  it("lists the added lessons and weekly checks in their week's slide outline", () => {
+    for (const key of ["grading-process-over-profit", "case-ontario-open-market", "lab-luck-vs-skill-simulator", "practice-set-answer-key", "limits-revisited-budgets-time", "ad-teardown-lab", "project-4-journal-portfolio"]) {
+      const week = COURSE_WEEKS.find((w) => w.lessons.includes(key))!;
+      expect(week.slides).toContain(findCurriculumModule(key)!.title);
+    }
+    for (const w of COURSE_WEEKS.filter((x) => x.weeklyCheck)) expect(w.slides).toContain(`Weekly check: Week ${w.week} (5 questions)`);
   });
 
   it("fills every weekly check with five marked questions and an explanation", () => {
