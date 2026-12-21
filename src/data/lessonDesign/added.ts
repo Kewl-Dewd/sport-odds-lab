@@ -540,5 +540,140 @@ export const ADDED: Record<string, LessonDesign> = {
         "why": "The guidelines name people with mental health concerns, substance use problems, or a personal or family history of gambling problems."
       }
     ]
+  },
+  "case-leicester-city-5000-to-1": {
+    "objectives": [
+      "Turn very long odds into a percentage.",
+      "Explain why a rare event happening does not prove the price was wrong.",
+      "Describe why long shots are usually a poor bet."
+    ],
+    "task": "Open the Markets board and find the biggest underdog (the highest plus price). Convert it to an implied percentage. Out of 100 games like this one, about how many times would that team win? Would you bet on it? Why or why not?",
+    "reflection": "Why do you think stories like Leicester's get so much attention? How might a sportsbook ad use a story like this?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "What implied chance does 5,000 to 1 give?",
+        "options": [
+          "5%",
+          "0.5%",
+          "About 0.02%",
+          "50%"
+        ],
+        "answer": 2,
+        "why": "1 / 5,001 is about 0.0002, or 0.02%."
+      },
+      {
+        "q": "Leicester won the league at 5,000 to 1. What can we say for sure?",
+        "options": [
+          "The sportsbooks were wrong",
+          "Long shots are good bets",
+          "A very unlikely event happened; one result alone can't prove the price was wrong",
+          "Leicester will win again"
+        ],
+        "answer": 2,
+        "why": "One result can't show whether a price was right. Prices are judged over many events."
+      },
+      {
+        "q": "What is the favourite-longshot bias?",
+        "options": [
+          "Favourites always win",
+          "Bettors tend to pay too much for long shots, so long-shot bets lose more over time",
+          "Sportsbooks don't take bets on long shots",
+          "Long shots win half the time"
+        ],
+        "answer": 1,
+        "why": "Over time, long-shot bets return less per dollar than bets on favourites."
+      }
+    ]
+  },
+  "reading-team-stats": {
+    "objectives": [
+      "Find and read a team's wins, losses, goals for and goals against.",
+      "Work out goals per game and goal differential.",
+      "Compare two teams using home and away records."
+    ],
+    "task": "Pick one upcoming game on the Markets board. Look up both teams' current standings. Fill in a table like the one above. Which team do the numbers favour, and does the board agree?",
+    "reflection": "Which stat do you think tells you the most about a team: record, goal differential, or home/away split? Explain using your comparison table.",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "A team has scored 120 goals and allowed 100 in 40 games. What is its goal differential?",
+        "options": [
+          "+2.0",
+          "+20",
+          "220",
+          "0.83"
+        ],
+        "answer": 1,
+        "why": "Goal differential = goals for - goals against = 120 - 100 = +20."
+      },
+      {
+        "q": "Why can goal differential be more useful than the win-loss record?",
+        "options": [
+          "It counts overtime",
+          "A team can win close games by luck, but goal differential shows how much better it really plays",
+          "It only uses home games",
+          "It is always bigger"
+        ],
+        "answer": 1,
+        "why": "Records can be lifted by luck in one-goal games. Goal differential is steadier."
+      },
+      {
+        "q": "A team is 15-3 at home and 5-14 on the road. Tonight it plays away. What should you think?",
+        "options": [
+          "It will win because its overall record is 20-17",
+          "Its away record suggests it struggles on the road",
+          "Home and away don't matter",
+          "It will lose for sure"
+        ],
+        "answer": 1,
+        "why": "Splitting home and away shows a big difference that the overall record hides."
+      }
+    ]
+  },
+  "small-samples-and-streaks": {
+    "objectives": [
+      "Explain why a few games tell you little about a team.",
+      "Show that streaks happen often by chance.",
+      "Spot the \"hot hand\" mistake in betting."
+    ],
+    "task": "Find a team on the board that has won or lost at least 4 of its last 5 games. Look at its season goal differential. Does the season tell the same story as the streak? Write two sentences on whether you think the streak is real or luck.",
+    "reflection": "Describe a \"hot\" or \"cold\" streak you remember in sports. Using this lesson, was it more likely real or luck? What would you check to find out?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "An average team (50% win chance) plays 5 games. About how likely is it to win at least 4 of them by luck?",
+        "options": [
+          "1%",
+          "About 19%",
+          "50%",
+          "80%"
+        ],
+        "answer": 1,
+        "why": "There are 6 ways out of 32 to win 4 or 5 of 5 games: 6/32 is about 19%."
+      },
+      {
+        "q": "What is the law of small numbers?",
+        "options": [
+          "Small teams lose more",
+          "Expecting small samples to look like the long run and reading meaning into chance patterns",
+          "Betting small amounts",
+          "Fewer games means higher scores"
+        ],
+        "answer": 1,
+        "why": "Small samples vary a lot, so patterns in them often mean nothing."
+      },
+      {
+        "q": "A team has won 5 in a row. What is the best next step before betting?",
+        "options": [
+          "Bet on them; they're hot",
+          "Bet against them; they're due to lose",
+          "Check longer-term numbers and look for a real reason, like a returning player",
+          "Ignore all stats"
+        ],
+        "answer": 2,
+        "why": "Look past the streak to bigger samples and real causes."
+      }
+    ]
   }
 };

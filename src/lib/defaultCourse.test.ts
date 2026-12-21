@@ -73,7 +73,7 @@ describe("default 15-week course", () => {
   });
 });
 
-describe("lessons added to Weeks 1, 3 and 5 to 9", () => {
+describe("lessons added to Weeks 1, 3 and 5 to 11", () => {
   const placed: Record<string, [week: number, module: number, minutes: number]> = {
     "grading-process-over-profit": [1, 1, 10],
     "case-ontario-open-market": [3, 3, 15],
@@ -87,6 +87,9 @@ describe("lessons added to Weeks 1, 3 and 5 to 9", () => {
     "lab-stake-size-going-broke": [9, 5, 20],
     "chasing-losses-gamblers-fallacy": [9, 5, 10],
     "limits-revisited-budgets-time": [9, 5, 10],
+    "case-leicester-city-5000-to-1": [10, 5, 15],
+    "reading-team-stats": [11, 6, 15],
+    "small-samples-and-streaks": [11, 6, 10],
   };
 
   it("sit after the week's existing items with the right module tag and time", () => {
@@ -101,6 +104,8 @@ describe("lessons added to Weeks 1, 3 and 5 to 9", () => {
     expect(COURSE_WEEKS[5].lessons.slice(-2)).toEqual(["reading-the-class-book", "case-lopsided-weekend"]);
     expect(COURSE_WEEKS[6].lessons.at(-1)).toBe("lab-luck-vs-skill-simulator");
     expect(COURSE_WEEKS[7].lessons.slice(-2)).toEqual(["midterm-review-odds-vig-ev", "practice-set-answer-key"]);
+    expect(COURSE_WEEKS[9].lessons.at(-1)).toBe("case-leicester-city-5000-to-1");
+    expect(COURSE_WEEKS[10].lessons.slice(-2)).toEqual(["reading-team-stats", "small-samples-and-streaks"]);
     expect(COURSE_WEEKS[8].lessons.slice(-3)).toEqual(["lab-stake-size-going-broke", "chasing-losses-gamblers-fallacy", "limits-revisited-budgets-time"]);
   });
 
@@ -118,6 +123,9 @@ describe("lessons added to Weeks 1, 3 and 5 to 9", () => {
       "lab-stake-size-going-broke": ["The one with the biggest stake", "More likely than not (about 8 in 10)", "Set a bankroll you can afford to lose and bet a small amount each time"],
       "chasing-losses-gamblers-fallacy": ["50%", "Doubling your stake after three losses to win the money back", "$310"],
       "limits-revisited-budgets-time": ["4", "$50", "People with a personal or family history of gambling problems"],
+      "case-leicester-city-5000-to-1": ["About 0.02%", "A very unlikely event happened; one result alone can't prove the price was wrong", "Bettors tend to pay too much for long shots, so long-shot bets lose more over time"],
+      "reading-team-stats": ["+20", "A team can win close games by luck, but goal differential shows how much better it really plays", "Its away record suggests it struggles on the road"],
+      "small-samples-and-streaks": ["About 19%", "Expecting small samples to look like the long run and reading meaning into chance patterns", "Check longer-term numbers and look for a real reason, like a returning player"],
     };
     for (const [key, expected] of Object.entries(answers)) {
       const design = LESSON_DESIGN[key];
@@ -135,7 +143,7 @@ describe("lessons added to Weeks 1, 3 and 5 to 9", () => {
 
   it("leaves the module quizzes as they were", () => {
     const added = Object.keys(placed).flatMap((key) => LESSON_DESIGN[key].quiz.map((qq) => qq.q));
-    for (const topic of ["responsible-play", "canadian-industry", "how-betting-works", "strategy"]) {
+    for (const topic of ["responsible-play", "canadian-industry", "how-betting-works", "strategy", "data-models"]) {
       expect(moduleQuiz(topic).some((qq) => added.includes(qq.q)), topic).toBe(false);
     }
   });

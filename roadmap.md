@@ -66,5 +66,5 @@
 - [x] Bet simulator on the Tools page.
 - [ ] Save a class's own weights — waits on Kurt approving the grading-scheme data change.
 - [ ] Weekly check questions — Kurt sends them in a later prompt.
-- [x] Items 1 to 12 added word for word (Weeks 1, 3 and 5 to 9); practice set uses "Show answer" buttons.
+- [x] Items 1 to 15 added word for word (Weeks 1, 3 and 5 to 11); practice set uses "Show answer" buttons.
 - [ ] Further new lessons — Kurt sends them, written in full, in later prompts.

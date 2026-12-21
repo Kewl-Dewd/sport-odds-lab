@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useMyClasses } from "@/features/classes/useClasses";
 import { useAssignedLessons, useAssignCurriculum } from "@/hooks/useCurriculum";
 import { missingCourseEntries } from "@/lib/defaultCourse";
@@ -8,6 +9,7 @@ import { missingCourseEntries } from "@/lib/defaultCourse";
 function EnsureDefaultCourse({ classId }: { classId: string }) {
   const { data: lessons = [], isLoading, isError } = useAssignedLessons(classId);
   const assign = useAssignCurriculum();
+  const queryClient = useQueryClient();
   const attempted = useRef<string | null>(null);
 
   useEffect(() => {
@@ -20,6 +22,8 @@ function EnsureDefaultCourse({ classId }: { classId: string }) {
       { classId, modules: missing, startSortOrder },
       {
         onError: (error) => {
+          // Another tab may have added the same lessons first: show what is saved.
+          queryClient.invalidateQueries({ queryKey: ["coursework"] });
           toast.error(error instanceof Error ? error.message : "Could not prepare the full course");
         },
       },
