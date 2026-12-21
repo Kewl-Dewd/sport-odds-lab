@@ -9,6 +9,8 @@
 // (responsiblegambling.org), GameSense, and Gamblers Anonymous
 // (gamblersanonymous.org).
 
+import { ADDED_LESSONS } from "./addedLessons";
+
 export type CurriculumKind = "lesson" | "assignment" | "rg";
 
 /** Lessons a student must acknowledge before placing their first position. */
@@ -1144,7 +1146,11 @@ Every site licensed in a regulated Canadian market must offer:
 // Course order for the 15-week course-in-a-box. "Getting started" folds into
 // Using the app, and provincial law folds into the Canadian industry module.
 // Lesson keys never change, so existing assignments and progress keep working.
-const T = (k: string) => RAW_CURRICULUM.find((t) => t.key === k)!;
+// Lessons added later are appended after a topic's existing lessons.
+const T = (k: string) => {
+  const topic = RAW_CURRICULUM.find((t) => t.key === k)!;
+  return { ...topic, modules: [...topic.modules, ...(ADDED_LESSONS[k] ?? [])] };
+};
 export const CURRICULUM: CurriculumTopic[] = [
   T("responsible-play"),
   { ...T("using-the-app"), title: "2. Using the app", summary: "What this app is, a tour of every screen, placing a bet correctly and keeping a journal your instructor can grade.", modules: [...T("intro").modules, ...T("using-the-app").modules] },

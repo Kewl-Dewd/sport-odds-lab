@@ -119,7 +119,7 @@ export default function InstructorKit() {
                   return (
                     <div key={m.key} className="space-y-1 border-b pb-3 last:border-0">
                       <p className="font-semibold">{m.title}</p>
-                      <p><span className="font-medium">App task answer:</span> {d.taskAnswer}</p>
+                      {d.taskAnswer && <p><span className="font-medium">App task answer:</span> {d.taskAnswer}</p>}
                       <ol className="list-decimal space-y-0.5 pl-5">
                         {d.quiz.map((qq) => <li key={qq.q}>{qq.q} <b>{L[qq.answer]}. {qq.options[qq.answer]}</b> <span className="text-muted-foreground">— {qq.why}</span></li>)}
                       </ol>

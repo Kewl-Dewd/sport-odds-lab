@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LESSON_DESIGN, moduleQuiz } from "@/data/lessonDesign";
 import { COURSE_WEEKS } from "@/data/courseKit";
 import { courseModuleNumber, courseTopicForLesson, courseWeekForLesson, formatMinutes, FULL_COURSE_ENTRIES, isCourseLessonVisible, missingCourseEntries } from "./defaultCourse";
 import { WEEKLY_CHECK_SIZE, WEEKLY_CHECK_WEEKS } from "@/data/lessonDesign/weeklyChecks";
@@ -69,5 +70,46 @@ describe("default 15-week course", () => {
     expect(courseModuleNumber("line-movement")).toBe(6);
     expect(formatMinutes(90)).toBe("90 min");
     expect(formatMinutes(180)).toBe("3 hrs");
+  });
+});
+
+describe("lessons added to Weeks 1, 3 and 5", () => {
+  const placed: Record<string, [week: number, module: number, minutes: number]> = {
+    "grading-process-over-profit": [1, 1, 10],
+    "case-ontario-open-market": [3, 3, 15],
+    "probability-basics": [5, 4, 10],
+    "lab-convert-prices-spreadsheet": [5, 4, 30],
+  };
+
+  it("sit after the week's existing items with the right module tag and time", () => {
+    for (const [key, [week, module, minutes]] of Object.entries(placed)) {
+      expect(courseWeekForLesson(key), key).toBe(week);
+      expect(courseModuleNumber(key), key).toBe(module);
+      expect(FULL_COURSE_ENTRIES.find((e) => e.module.key === key)?.module.minutes, key).toBe(minutes);
+    }
+    expect(COURSE_WEEKS[0].lessons.at(-1)).toBe("grading-process-over-profit");
+    expect(COURSE_WEEKS[2].lessons.at(-1)).toBe("case-ontario-open-market");
+    expect(COURSE_WEEKS[4].lessons.slice(-2)).toEqual(["probability-basics", "lab-convert-prices-spreadsheet"]);
+  });
+
+  it("each has three objectives and a 3-question check with the marked answer", () => {
+    const answers: Record<string, string[]> = {
+      "grading-process-over-profit": ["Nothing; profit is not part of the grade", "Judging a decision only by how it turned out", "Over a small number of bets, luck matters much more than skill"],
+      "case-ontario-open-market": ["Registers operators and sets the rules they follow", "A star player with a deal with the betting company, saying \"bet with us\"", "19"],
+      "probability-basics": ["65%", "12.5%", "If the game could be played 100 times, it would win about 70"],
+      "lab-convert-prices-spreadsheet": ["2.50", "The sportsbook's built-in fee (the vig)", "50%"],
+    };
+    for (const [key, expected] of Object.entries(answers)) {
+      const design = LESSON_DESIGN[key];
+      expect(design.objectives, key).toHaveLength(3);
+      expect(design.quiz.map((qq) => qq.options[qq.answer]), key).toEqual(expected);
+    }
+  });
+
+  it("leaves the module quizzes as they were", () => {
+    const added = Object.keys(placed).flatMap((key) => LESSON_DESIGN[key].quiz.map((qq) => qq.q));
+    for (const topic of ["responsible-play", "canadian-industry", "how-betting-works"]) {
+      expect(moduleQuiz(topic).some((qq) => added.includes(qq.q)), topic).toBe(false);
+    }
   });
 });

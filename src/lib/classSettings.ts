@@ -79,9 +79,10 @@ export function fillQuiz(questions: QuizQuestion[], settings?: ClassSettings | n
 
 export function fillDesign(design: LessonDesign, settings?: ClassSettings | null): LessonDesign {
   return {
+    ...design,
     objectives: design.objectives.map((objective) => fillPlaceholders(objective, settings)),
     task: fillPlaceholders(design.task, settings),
-    taskAnswer: fillPlaceholders(design.taskAnswer, settings),
+    taskAnswer: design.taskAnswer ? fillPlaceholders(design.taskAnswer, settings) : undefined,
     reflection: fillPlaceholders(design.reflection, settings),
     quiz: fillQuiz(design.quiz, settings),
   };

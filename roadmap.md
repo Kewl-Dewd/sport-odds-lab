@@ -66,4 +66,5 @@
 - [x] Bet simulator on the Tools page.
 - [ ] Save a class's own weights — waits on Kurt approving the grading-scheme data change.
 - [ ] Weekly check questions — Kurt sends them in a later prompt.
-- [ ] New lessons — Kurt sends them, written in full, in the next prompts.
+- [x] First four new items added word for word: Week 1 grading lesson, Week 3 Ontario case, Week 5 probability lesson and spreadsheet lab.
+- [ ] Further new lessons — Kurt sends them, written in full, in later prompts.

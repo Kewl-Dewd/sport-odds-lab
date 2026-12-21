@@ -42,7 +42,7 @@ describe("class settings placeholders", () => {
 describe("licensable content", () => {
   const everything = [
     ...CURRICULUM_MODULES.flatMap((m) => [m.title, m.body]),
-    ...Object.values(LESSON_DESIGN).flatMap((d) => { const f = fillDesign(d, {}); return [...f.objectives, f.task, f.taskAnswer, f.reflection, ...f.quiz.flatMap((q) => [q.q, q.why, ...q.options])]; }),
+    ...Object.values(LESSON_DESIGN).flatMap((d) => { const f = fillDesign(d, {}); return [...f.objectives, f.task, f.taskAnswer ?? "", f.reflection, ...f.quiz.flatMap((q) => [q.q, q.why, ...q.options])]; }),
     ...COURSE_OUTCOMES.map((o) => o.text),
     ...COURSE_WEEKS.flatMap((w) => [w.title, w.activity, ...w.slides]),
   ].join("\n");

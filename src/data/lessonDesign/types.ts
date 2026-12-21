@@ -14,9 +14,12 @@ export interface QuizQuestion {
 export interface LessonDesign {
   objectives: string[];
   task: string;
-  taskAnswer: string;
+  /** Worked answer for the instructor key; left out when the author gave none. */
+  taskAnswer?: string;
   reflection: string;
   quiz: QuizQuestion[];
+  /** False keeps this lesson's check questions out of its module quiz. */
+  inModuleQuiz?: boolean;
 }
 
 export const q = (question: string, options: string[], answer: number, why: string): QuizQuestion => ({
