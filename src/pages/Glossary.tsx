@@ -74,11 +74,6 @@ const TERMS: GlossaryTerm[] = [
     category: "trading",
   },
   {
-    term: "Cash Out",
-    definition: "Closing an open bet early at the board's current price instead of waiting for the final result. Locks in a smaller profit or limits a loss.",
-    category: "trading",
-  },
-  {
     term: "Settlement",
     definition: "When the game ends and the book grades every bet. The instructor settles the market after the real result is known: winners are paid, losers are cleared.",
     category: "market",
@@ -91,12 +86,12 @@ const TERMS: GlossaryTerm[] = [
   },
   {
     term: "Settled P&L",
-    definition: "Profit or loss from bets that are already graded or cashed out. This is locked in and won't change.",
+    definition: "Profit or loss from bets that are already graded. This is locked in and won't change.",
     category: "portfolio",
   },
   {
     term: "Bankroll",
-    definition: "Your total worth: available cash plus the current value of your open bets. This is what the leaderboard ranks you on.",
+    definition: "Available cash: starting bankroll minus open stakes plus settled results.",
     category: "portfolio",
   },
   {
@@ -134,12 +129,6 @@ const TERMS: GlossaryTerm[] = [
     term: "Liability",
     definition: "The worst-case amount the book would have to pay out if the outcomes it's most exposed to all come in.",
     category: "risk",
-  },
-  {
-    term: "Closing Line Value (Edge)",
-    definition: "Whether you beat the price the board settled at. Consistently betting better numbers than the close is the core skill in a sportsbook.",
-    category: "trading",
-    example: "You bet at 40¢, the line closed at 55¢ → you captured 15¢ of edge.",
   },
   {
     term: "Max Drawdown",
@@ -208,7 +197,7 @@ export default function Glossary() {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search concepts, formulas, or terms (e.g. vig, CLV, spread)…"
+            placeholder="Search concepts, formulas, or terms (e.g. vig, hold, spread)…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 font-mono text-xs"

@@ -1,3 +1,4 @@
+import { formatGameTime } from "@/lib/gameTime";
 import { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Search, Clock, ChevronRight, Filter, SlidersHorizontal, TrendingUp, BarChart3, Zap, Loader2, RefreshCw } from "lucide-react";
@@ -332,7 +333,7 @@ export default function Markets() {
                     <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground flex-wrap pt-0.5">
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3" />
-                        {market.startTime}
+                        {formatGameTime(market.startTime)}
                       </span>
                       {vol && (
                         <span className="flex items-center gap-1">

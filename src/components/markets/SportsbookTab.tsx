@@ -168,8 +168,8 @@ export function SportsbookTab({ market }: Props) {
                           onChange={(e) =>
                             setStakes((prev) => ({ ...prev, [line.id]: e.target.value }))
                           }
-                          className={cn("h-8 w-24 text-xs font-mono font-bold", overStake && "border-rose-500")}
-                          placeholder="10"
+                          className={cn("h-8 w-24 text-xs font-mono font-bold px-2 placeholder:text-[10px] placeholder:font-normal placeholder:tracking-tight", overStake && "border-rose-500")}
+                          placeholder="Enter stake"
                         />
                       </div>
                       <div className="text-xs font-mono space-y-0.5 min-w-[100px]">

@@ -1,3 +1,4 @@
+import { formatGameTime } from "@/lib/gameTime";
 // Student: the markets their instructor published, the open betting window,
 // and the contest standings for that window.
 import { useEffect, useMemo, useState } from "react";
@@ -180,7 +181,7 @@ function PublishedMarketCard({
   const [lines, setLines] = useState<{ outcome: string; decimal: number; implied: number }[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [pick, setPick] = useState<string | null>(null);
-  const [stake, setStake] = useState("25");
+  const [stake, setStake] = useState("");
   const [placing, setPlacing] = useState(false);
   const [forecast, setForecast] = useState("");
   const rules = useBetRules();
@@ -275,7 +276,7 @@ function PublishedMarketCard({
             <CardTitle className="text-base">{market.title}</CardTitle>
             <CardDescription>
               {market.league_name || market.sport_name}
-              {market.commence_at && ` · ${new Date(market.commence_at).toLocaleString()}`}
+              {market.commence_at && ` · ${formatGameTime(market.commence_at)}`}
             </CardDescription>
           </div>
           <div className="flex gap-2">
@@ -339,7 +340,7 @@ function PublishedMarketCard({
           <div className="flex items-end gap-2">
             <div>
               <Label className="text-xs">Stake</Label>
-              <Input className="w-28" type="number" value={stake} onChange={(e) => setStake(e.target.value)} />
+              <Input className="w-28" type="number" placeholder="Enter stake" value={stake} onChange={(e) => setStake(e.target.value)} />
             </div>
             <Button size="sm" onClick={placeBet} disabled={placing || forecast.trim() === ""}>
               Place bet on {pick}

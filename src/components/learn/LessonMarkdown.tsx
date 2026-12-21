@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 
 function inline(text: string, keyPrefix: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s](?:[^*]*[^*\s])?\*)/g).filter(Boolean);
   return parts.map((p, i) => {
     if (p.startsWith("**") && p.endsWith("**")) {
       return (
@@ -11,6 +11,9 @@ function inline(text: string, keyPrefix: string) {
           {p.slice(2, -2)}
         </strong>
       );
+    }
+    if (p.length > 2 && p.startsWith("*") && p.endsWith("*")) {
+      return <em key={`${keyPrefix}-${i}`}>{p.slice(1, -1)}</em>;
     }
     if (p.startsWith("`") && p.endsWith("`")) {
       return (
@@ -57,7 +60,7 @@ export function LessonMarkdown({ body }: { body: string }) {
             <tr className="border-b">
               {head.map((c, i) => (
                 <th key={i} className="py-1.5 pr-4 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {c}
+                  {inline(c, `th-${i}`)}
                 </th>
               ))}
             </tr>
@@ -66,7 +69,7 @@ export function LessonMarkdown({ body }: { body: string }) {
             {body_.map((r, ri) => (
               <tr key={ri} className="border-b border-border/50 last:border-0">
                 {r.map((c, ci) => (
-                  <td key={ci} className="py-1.5 pr-4 font-mono text-xs text-muted-foreground">{c}</td>
+                  <td key={ci} className="py-1.5 pr-4 font-mono text-xs text-muted-foreground">{inline(c, `td-${ri}-${ci}`)}</td>
                 ))}
               </tr>
             ))}

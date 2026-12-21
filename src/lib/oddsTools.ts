@@ -15,16 +15,19 @@ export function fractionalToDecimal(num: number, den: number): number {
   return 1 + num / den;
 }
 
-function gcd(a: number, b: number): number {
-  return b === 0 ? a : gcd(b, a % b);
-}
-
+/** Decimal odds -> the nearest simple fraction with a denominator up to 100, e.g. 1.6667 -> "2/3". */
 export function decimalToFractional(d: number): string {
   if (!(d > 1)) return "—";
-  const den = 100;
-  const num = Math.round((d - 1) * den);
-  const g = gcd(num, den) || 1;
-  return `${num / g}/${den / g}`;
+  const target = d - 1;
+  let best = { n: 1, d: 1, err: Infinity };
+  for (let den = 1; den <= 100; den++) {
+    const num = Math.round(target * den);
+    if (num < 1) continue;
+    const err = Math.abs(num / den - target);
+    // Strictly better only, so the smallest denominator wins a tie (3/2, not 6/4).
+    if (err < best.err - 1e-9) best = { n: num, d: den, err };
+  }
+  return `${best.n}/${best.d}`;
 }
 
 /** Two-way market: returns fair (no-vig) probabilities and the overround. */

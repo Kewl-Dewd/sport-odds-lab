@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { BookOpen, Check, Clock, ExternalLink, GraduationCap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/context/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -52,7 +54,28 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
     [isDefaultCourse, storedLessons, settings],
   );
   const { data: progress = new Map() } = useMyCourseworkProgress(classId);
-  const complete = useCompleteLesson();
+  const completeLesson = useCompleteLesson();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  // Count the lesson as done the moment it saves, so the week and course
+  // counters move without waiting for the next refresh.
+  const complete = {
+    mutateAsync: async (input: { lesson_id: string; class_id: string; response?: string }) => {
+      await completeLesson.mutateAsync(input);
+      queryClient.setQueryData(
+        ["coursework", "progress", input.class_id, user?.id],
+        (old: Map<string, unknown> | undefined) =>
+          new Map(old ?? []).set(input.lesson_id, {
+            ...(old?.get(input.lesson_id) as object | undefined),
+            lesson_id: input.lesson_id,
+            class_id: input.class_id,
+            user_id: user?.id,
+            response: input.response ?? null,
+            completed_at: new Date().toISOString(),
+          }),
+      );
+    },
+  };
   const { data: best = new Map<string, number>() } = useMyQuizBest(classId);
   const [busy, setBusy] = useState<string | null>(null);
 

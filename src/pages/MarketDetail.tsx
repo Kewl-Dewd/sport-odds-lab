@@ -1,3 +1,4 @@
+import { formatGameTime } from "@/lib/gameTime";
 import { useState, useMemo, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
@@ -157,7 +158,7 @@ export default function MarketDetail() {
         <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground mt-2 flex-wrap">
           <span className="flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5" />
-            {market.startTime}
+            {formatGameTime(market.startTime)}
           </span>
           <LiveSourceBadge source={market.metadata.dataSource} />
           {isMulti && <span>· {market.outcomes.length} outcomes</span>}

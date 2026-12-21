@@ -188,7 +188,7 @@ export default function Portfolio() {
               </span>
             )}
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Portfolio &amp; Analytics</h1>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">My Bets</h1>
           <p className="text-xs md:text-sm text-muted-foreground">
             Track your bankroll, open bets, bet history and results.
           </p>

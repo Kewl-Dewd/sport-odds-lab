@@ -11,6 +11,12 @@ describe("oddsTools", () => {
     expect(decimalToAmerican(1.5)).toBeCloseTo(-200);
     expect(decimalToFractional(2.5)).toBe("3/2");
   });
+  it("gives simplified fractional odds", () => {
+    expect(decimalToFractional(americanToDecimal(-150))).toBe("2/3");
+    expect(decimalToFractional(americanToDecimal(250))).toBe("5/2");
+    expect(decimalToFractional(americanToDecimal(-110))).toBe("10/11");
+    expect(decimalToFractional(2)).toBe("1/1");
+  });
   it("removes vig from -110/-110", () => {
     const r = noVigTwoWay(americanToDecimal(-110), americanToDecimal(-110));
     expect(r.fairA).toBeCloseTo(0.5);

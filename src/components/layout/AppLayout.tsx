@@ -65,7 +65,7 @@ export function AppLayout() {
             <span className="text-border">·</span>
             <Link to="/for-administrators" className="hover:text-foreground transition-colors">For Administrators</Link>
             <span className="text-border">·</span>
-            <Link to="/support" className="hover:text-foreground transition-colors">Support & Ethics</Link>
+            <Link to="/support" className="hover:text-foreground transition-colors">Support</Link>
           </div>
           <div className="flex items-center justify-center gap-4 font-medium">
             <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>

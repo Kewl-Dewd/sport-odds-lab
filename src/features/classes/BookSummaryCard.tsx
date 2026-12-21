@@ -45,7 +45,7 @@ export function BookSummaryCard({ classId, audience = "student" }: Props) {
         <CardDescription>
           {audience === "instructor"
             ? "You run the book for this class. Every student stake is action against the house — this is your position."
-            : "Your class is a real sportsbook and your instructor is the house. This is what the book has made off the class so far."}
+            : "Your class runs like a sportsbook, with virtual money, and your instructor is the house. This is what the book has made off the class so far."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
