@@ -66,8 +66,7 @@ export function PriceMeaningPanel({ price, outcomeName }: { price: number; outco
         <div className="rounded-lg bg-muted p-3 mt-2">
           <p className="text-xs">
             <strong className="text-foreground">Advanced:</strong> The expected value of this bet is positive when
-            your estimated probability exceeds {pct}%. The Kelly criterion would suggest sizing your bet proportionally
-            to the perceived edge.
+            your estimated probability exceeds {pct}%. Even then, keep stakes small and equal: your estimate is never exact.
           </p>
         </div>
       )}

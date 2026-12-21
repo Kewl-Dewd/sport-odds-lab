@@ -16,13 +16,14 @@ import { LessonMarkdown } from "@/components/learn/LessonMarkdown";
 import { getDefaultCourseLessons, useAssignedLessons, topicTitle, type AssignedLesson } from "@/hooks/useCurriculum";
 import { useCompleteLesson, useMyCourseworkProgress } from "@/features/coursework/useCoursework";
 import { lessonDesign, moduleQuiz, moduleQuizKey } from "@/data/lessonDesign";
-import { CURRICULUM, LEGACY_TOPICS, findCurriculumModule } from "@/data/curriculum";
+import { LEGACY_TOPICS, findCurriculumModule } from "@/data/curriculum";
 import { useClassSettings } from "@/hooks/useClassSettings";
 import { NO_PROVINCE_NOTE, fillDesign, fillPlaceholders, fillQuiz, needsProvinceNote } from "@/lib/classSettings";
 import { useMyQuizBest } from "@/hooks/useQuizzes";
 import { LessonActivities, LessonObjectives } from "@/components/learn/LessonDesignBlocks";
 import { QuizCard } from "@/components/learn/QuizCard";
-import { courseTopicForLesson, courseWeekForLesson } from "@/lib/defaultCourse";
+import { courseModuleNumber, courseTopicForLesson, courseWeekForLesson, formatMinutes } from "@/lib/defaultCourse";
+import { WEEKLY_CHECK_SIZE, weeklyCheck, weeklyCheckKey } from "@/data/lessonDesign/weeklyChecks";
 import { COURSE_WEEKS } from "@/data/courseKit";
 
 function dueLabel(due: string | null) {
@@ -47,6 +48,7 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
       return {
         ...lesson,
         title: fillPlaceholders(builtIn?.title ?? lesson.title, settings),
+        estimated_minutes: builtIn?.minutes ?? lesson.estimated_minutes,
         body_md: fillPlaceholders(body, settings),
         provinceNote: needsProvinceNote(body ?? "", settings),
       };
@@ -79,58 +81,32 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
   const { data: best = new Map<string, number>() } = useMyQuizBest(classId);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const topics = useMemo(() => {
-    const map = new Map<string, AssignedLesson[]>();
-    lessons.forEach((lesson) => {
-      const key = courseTopicForLesson(lesson.curriculum_key) ?? LEGACY_TOPICS[lesson.topic] ?? lesson.topic ?? "General";
-      map.set(key, [...(map.get(key) ?? []), lesson]);
-    });
-    const topicRank = (key: string) => {
-      const index = CURRICULUM.findIndex((topic) => topic.key === key);
-      return index === -1 ? Number.MAX_SAFE_INTEGER : index;
-    };
-    return [...map.entries()]
-      .sort((a, b) => topicRank(a[0]) - topicRank(b[0]) || a[0].localeCompare(b[0]))
-      .map(([key, items]) => {
-        const authoredOrder = new Map(
-          (CURRICULUM.find((topic) => topic.key === key)?.modules ?? []).map((module, index) => [module.key, index]),
-        );
-        const ordered = [...items].sort((a, b) =>
-          (authoredOrder.get(a.curriculum_key ?? "") ?? Number.MAX_SAFE_INTEGER)
-          - (authoredOrder.get(b.curriculum_key ?? "") ?? Number.MAX_SAFE_INTEGER)
-          || a.sort_order - b.sort_order,
-        );
-        return [key, ordered] as [string, AssignedLesson[]];
-      });
-  }, [lessons]);
-
-  // LMS view: lessons grouped into the 15 scheduled weeks; module quizzes sit in
-  // the last week that covers their topic. Unscheduled lessons go to "Additional".
+  // The week is the unit everywhere: lessons sit in their scheduled week, each
+  // module quiz in the week it is due, and weekly checks in their own weeks.
+  // Lessons outside the 15-week schedule go to "Additional lessons".
   const weeks = useMemo(() => {
     const byWeek = new Map<number, AssignedLesson[]>();
     const extra: AssignedLesson[] = [];
-    const lastWeekForTopic = new Map<string, number>();
+    const topicsShown = new Set<string>();
     lessons.forEach((lesson) => {
       const week = courseWeekForLesson(lesson.curriculum_key);
       const topic = courseTopicForLesson(lesson.curriculum_key) ?? LEGACY_TOPICS[lesson.topic] ?? lesson.topic;
       if (!week) { extra.push(lesson); return; }
       byWeek.set(week, [...(byWeek.get(week) ?? []), lesson]);
-      if (topic) lastWeekForTopic.set(topic, Math.max(week, lastWeekForTopic.get(topic) ?? 0));
+      if (topic) topicsShown.add(topic);
     });
-    const groups = COURSE_WEEKS.filter((w) => byWeek.has(w.week)).map((w) => {
+    const hasQuiz = (w: (typeof COURSE_WEEKS)[number]) => !!w.moduleQuiz && topicsShown.has(w.moduleQuiz);
+    const groups = COURSE_WEEKS.filter((w) => byWeek.has(w.week) || (topicsShown.size > 0 && (hasQuiz(w) || w.weeklyCheck))).map((w) => {
       const order = new Map(w.lessons.map((k, i) => [k, i]));
-      const items = [...byWeek.get(w.week)!].sort((a, b) =>
+      const items = [...(byWeek.get(w.week) ?? [])].sort((a, b) =>
         (order.get(a.curriculum_key ?? "") ?? 99) - (order.get(b.curriculum_key ?? "") ?? 99));
-      const quizTopics = [...lastWeekForTopic.entries()].filter(([, wk]) => wk === w.week).map(([t]) => t);
-      return { key: `week-${w.week}`, week: w, items, quizTopics };
+      return { key: `week-${w.week}`, week: w, items, quizTopics: hasQuiz(w) ? [w.moduleQuiz!] : [] };
     });
     if (extra.length) groups.push({ key: "extra", week: undefined as never, items: extra.sort((a, b) => a.sort_order - b.sort_order), quizTopics: [] });
     return groups;
   }, [lessons]);
 
-  const groups = compact
-    ? topics.map(([key, items]) => ({ key, week: undefined, items, quizTopics: [key], label: topicTitle(key) }))
-    : weeks.map((g) => ({ ...g, label: g.week ? g.week.title : "Additional lessons" }));
+  const groups = weeks.map((g) => ({ ...g, label: g.week ? g.week.title : "Additional lessons" }));
 
   const done = classId ? lessons.filter((lesson) => progress.has(lesson.id)).length : 0;
   const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
@@ -213,18 +189,18 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
                       {items.map((lesson, itemIndex) => {
                         const isDone = progress.has(lesson.id);
                         const due = dueLabel(lesson.due_at);
-                        const week = courseWeekForLesson(lesson.curriculum_key);
+                        const moduleNumber = courseModuleNumber(lesson.curriculum_key);
                         return (
                           <details key={lesson.id} className="rounded-lg border p-3" open={!compact && !isDone && itemIndex === 0}>
                             <summary className="cursor-pointer list-none">
                               <span className="flex flex-wrap items-center gap-2">
                                 <span className="text-sm font-medium">{lesson.title}</span>
-                                {compact && week && <Badge variant="secondary" className="text-xs">Week {week}</Badge>}
+                                {moduleNumber && <Badge variant="secondary" className="text-xs">Module {moduleNumber}</Badge>}
                                 {isDone && <Check className="h-4 w-4 text-success" />}
                                 {lesson.requires_ack && !isDone && <Badge variant="outline" className="text-xs">Required</Badge>}
                                 {lesson.estimated_minutes ? (
                                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                    <Clock className="h-3 w-3" /> {lesson.estimated_minutes} min
+                                    <Clock className="h-3 w-3" /> {formatMinutes(lesson.estimated_minutes)}
                                   </span>
                                 ) : null}
                                 {due && (
@@ -277,6 +253,18 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
                         const key = moduleQuizKey(topic);
                         return <QuizCard key={key} classId={classId} quizKey={key} title={`Module quiz: ${topicTitle(qt)}`} questions={questions} best={best.get(key)} />;
                       })}
+                      {!compact && wk?.weeklyCheck && (() => {
+                        const questions = fillQuiz(weeklyCheck(wk.week), settings);
+                        const key = weeklyCheckKey(wk.week);
+                        return questions.length
+                          ? <QuizCard key={key} classId={classId} quizKey={key} title={`Weekly check: Week ${wk.week}`} questions={questions} best={best.get(key)} />
+                          : (
+                            <div key={key} className="rounded-lg border p-3">
+                              <p className="text-sm font-medium">Weekly check: Week {wk.week}</p>
+                              <p className="mt-0.5 text-xs text-muted-foreground">{WEEKLY_CHECK_SIZE} questions. Not open yet.</p>
+                            </div>
+                          );
+                      })()}
                     </AccordionContent>
                   </AccordionItem>
                 );

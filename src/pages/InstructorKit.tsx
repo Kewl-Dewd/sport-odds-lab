@@ -4,7 +4,9 @@ import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { COURSE_OUTCOMES, COURSE_WEEKS, RUBRICS, RUBRIC_LEVELS, SYLLABUS_WEIGHTS } from "@/data/courseKit";
+import { COURSE_OUTCOMES, COURSE_WEEKS, RUBRICS, RUBRIC_LEVELS } from "@/data/courseKit";
+import { useMyClasses } from "@/features/classes/useClasses";
+import { gradeWeightsFrom, syllabusWeights } from "@/lib/gradebook";
 import { CURRICULUM, findCurriculumModule } from "@/data/curriculum";
 import { LESSON_DESIGN, moduleQuiz } from "@/data/lessonDesign";
 import { fillDesign, fillPlaceholders } from "@/lib/classSettings";
@@ -25,6 +27,9 @@ function PrintBar({ label }: { label: string }) {
 }
 
 export default function InstructorKit() {
+  // Same class the Gradebook opens on, so both show one grading scheme.
+  const { data: classes = [] } = useMyClasses();
+  const weights = gradeWeightsFrom(classes[0]);
   return (
     <div className="container space-y-6 py-6">
       <header className="print:hidden">
@@ -60,8 +65,8 @@ export default function InstructorKit() {
               </section>
               <section>
                 <h3 className="mb-1 font-semibold">Assessment</h3>
-                <table className="w-full max-w-md"><tbody>{SYLLABUS_WEIGHTS.map((w) => <tr key={w.item} className="border-b last:border-0"><td className="py-1">{w.item}</td><td className="py-1 text-right font-medium">{w.weight}</td></tr>)}</tbody></table>
-                <p className="mt-1 text-xs text-muted-foreground">Quizzes, lessons and journal completion are calculated in the Gradebook; project and participation marks are typed into the Gradebook.</p>
+                <table className="w-full max-w-md"><tbody>{syllabusWeights(weights).map((w) => <tr key={w.item} className="border-b last:border-0"><td className="py-1">{w.item}</td><td className="py-1 text-right font-medium">{w.weight}</td></tr>)}</tbody></table>
+                <p className="mt-1 text-xs text-muted-foreground">Module quizzes, weekly checks and lesson completion are calculated in the Gradebook; project and participation marks are typed into the Gradebook. Change the weights for a class in the Gradebook.</p>
               </section>
               <section>
                 <h3 className="mb-1 font-semibold">Weekly schedule</h3>
@@ -131,7 +136,7 @@ export default function InstructorKit() {
           <PrintBar label="rubrics" />
           {RUBRICS.map((r) => (
             <Card key={r.key} className="break-inside-avoid">
-              <CardHeader className="pb-2"><CardTitle className="text-base">{r.title}</CardTitle><CardDescription>Weight: {r.weight}</CardDescription></CardHeader>
+              <CardHeader className="pb-2"><CardTitle className="text-base">{r.title}</CardTitle><CardDescription>Weight: {weights[r.item]}%</CardDescription></CardHeader>
               <CardContent className="overflow-x-auto p-0">
                 <table className="w-full text-xs">
                   <thead className="border-b text-left text-muted-foreground"><tr><th className="p-2">Criterion</th>{RUBRIC_LEVELS.map((l) => <th key={l} className="p-2">{l}</th>)}</tr></thead>

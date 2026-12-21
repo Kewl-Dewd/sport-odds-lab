@@ -1,3 +1,4 @@
+import { weightsSentence } from "@/lib/gradebook";
 import { Link } from "react-router-dom";
 import { Printer, Rocket, FileSpreadsheet, ShieldCheck, BookOpen, ArrowRight, Check, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -117,7 +118,7 @@ export default function ForInstructors() {
             </div>
             <Button variant="outline" size="sm" onClick={() => window.print()} className="print:hidden"><Printer className="mr-2 h-4 w-4" />Print course plan</Button>
           </div>
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">Suggested assessment: quizzes 20%, lessons 10%, bet journal 10%, four projects 55%, participation 5%.</p>
+          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">Suggested assessment: {weightsSentence()}. You can change the weights for each class.</p>
           <div className="grid gap-3 md:grid-cols-2">
             {plan.weeks.map((week, index) => (
               <Card key={week.title} className="break-inside-avoid">

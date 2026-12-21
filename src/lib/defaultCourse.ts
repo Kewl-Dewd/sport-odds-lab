@@ -26,6 +26,18 @@ export function courseWeekForLesson(key?: string | null) {
   return key ? WEEK_BY_MODULE.get(key) : undefined;
 }
 
+/** Module number (1–7) of a built-in lesson, shown as a tag beside it. */
+export function courseModuleNumber(key?: string | null) {
+  const topic = courseTopicForLesson(key);
+  const index = CURRICULUM.findIndex((t) => t.key === topic);
+  return index === -1 ? undefined : index + 1;
+}
+
+/** "15 min", "90 min", "3 hrs". */
+export function formatMinutes(minutes: number) {
+  return minutes >= 120 && minutes % 60 === 0 ? `${minutes / 60} hrs` : `${minutes} min`;
+}
+
 /** Missing rows are safe to add without changing existing dates or progress. */
 export function missingCourseEntries(
   existing: Array<{ curriculum_key: string | null }>,

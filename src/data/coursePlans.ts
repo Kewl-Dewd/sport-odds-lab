@@ -47,7 +47,7 @@ export const COURSE_PLANS: CoursePlan[] = [
       { title: "Odds as probabilities", modules: ["odds-formats", "implied-vig", "expected-value-hold-percentage-and-theoretical-r"] },
       { title: "Variance", modules: ["bankroll-units", "variance", "expected-value", "intro-first-bet"] },
       { title: "Data and models", modules: ["sourcing-and-preparing-sport-data", "building-a-simple-rating-model"] },
-      { title: "Model vs market", modules: ["comparing-your-model-to-the-market", "line-movement", "why-models-fail-sample-size-overfitting-and-vari"] },
+      { title: "Your picks vs the market", modules: ["comparing-your-model-to-the-market", "line-movement", "why-models-fail-sample-size-overfitting-and-vari"] },
       { title: "Report", modules: ["cognitive-biases-in-wagering-decisions", "assignment-model-vs-market-report"] },
     ],
   },

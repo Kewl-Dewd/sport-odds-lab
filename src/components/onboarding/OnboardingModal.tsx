@@ -21,8 +21,8 @@ const steps = [
   {
     icon: BarChart3,
     title: "Odds Are Locked When You Bet",
-    description: "Odds move as game time approaches, but the price you accept is locked in. Compare the odds you got to the closing line to see whether you found value.",
-    tip: "Tip: Beating the closing line consistently is the best sign of skill.",
+    description: "Odds move as game time approaches, but the price you accept is locked in. If the price changes later, your bet keeps the odds on your slip.",
+    tip: "Tip: When a price moves, look for the reason: an injury, news or where the money went.",
   },
   {
     icon: Trophy,

@@ -2,13 +2,18 @@ import { BookOpen, CalendarDays, ClipboardCheck } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { COURSE_OUTCOMES, COURSE_WEEKS, RUBRICS, RUBRIC_LEVELS, SYLLABUS_WEIGHTS } from "@/data/courseKit";
+import { COURSE_OUTCOMES, COURSE_WEEKS, RUBRICS, RUBRIC_LEVELS } from "@/data/courseKit";
+import { useActiveClass } from "@/context/ClassContext";
+import { gradeWeightsFrom, syllabusWeights } from "@/lib/gradebook";
 import { findCurriculumModule } from "@/data/curriculum";
 import { useClassSettings } from "@/hooks/useClassSettings";
 import { fillPlaceholders } from "@/lib/classSettings";
 
 export function StudentCourseOverview({ showSchedule = true }: { showSchedule?: boolean }) {
   const settings = useClassSettings();
+  const { activeEnrollment } = useActiveClass();
+  // The class's grading scheme, or the course defaults before joining a class.
+  const weights = gradeWeightsFrom(activeEnrollment?.klass);
   return (
     <div className="space-y-6">
       <Card>
@@ -72,7 +77,7 @@ export function StudentCourseOverview({ showSchedule = true }: { showSchedule?: 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <tbody>
-                {SYLLABUS_WEIGHTS.map((item) => (
+                {syllabusWeights(weights).map((item) => (
                   <tr key={item.item} className="border-b last:border-0">
                     <td className="py-2 pr-4">{item.item}</td>
                     <td className="py-2 text-right font-medium">{item.weight}</td>
@@ -92,7 +97,7 @@ export function StudentCourseOverview({ showSchedule = true }: { showSchedule?: 
               <AccordionTrigger className="text-left">
                 <span className="flex flex-1 flex-wrap items-center gap-2 pr-3">
                   <span className="text-sm font-medium">{rubric.title}</span>
-                  <Badge variant="secondary">{rubric.weight}</Badge>
+                  <Badge variant="secondary">{weights[rubric.item]}%</Badge>
                 </span>
               </AccordionTrigger>
               <AccordionContent>

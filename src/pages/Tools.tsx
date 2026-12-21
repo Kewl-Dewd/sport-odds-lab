@@ -3,7 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Calculator, Plus, Trash2, ArrowRightLeft, Percent, Layers } from "lucide-react";
+import { Calculator, Plus, Trash2, ArrowRightLeft, Percent, Layers, Dices } from "lucide-react";
+import { simulateBets, type SimulatorResult } from "@/lib/betSimulator";
 import {
   americanToDecimal,
   decimalToAmerican,
@@ -174,6 +175,89 @@ function ParlayCalc() {
   );
 }
 
+function BetSimulator() {
+  const [winRate, setWinRate] = useState("50");
+  const [odds, setOdds] = useState("-110");
+  const [stake, setStake] = useState("10");
+  const [stakeMode, setStakeMode] = useState<"dollars" | "percent">("dollars");
+  const [bets, setBets] = useState("50");
+  const [bankroll, setBankroll] = useState("1000");
+  const [result, setResult] = useState<SimulatorResult | null>(null);
+  const [invalid, setInvalid] = useState(false);
+  const money = (n: number) => `$${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  const run = () => {
+    const r = simulateBets({
+      winRatePct: Number(winRate),
+      americanOdds: Number(odds.replace("+", "")),
+      stake: Number(stake),
+      stakeMode,
+      bets: Math.floor(Number(bets)),
+      startingBankroll: Number(bankroll),
+    });
+    setResult(r);
+    setInvalid(!r);
+  };
+  const label = "text-[11px] font-mono uppercase tracking-wider text-muted-foreground";
+  return (
+    <Card className="border-border/60 bg-card/60 backdrop-blur-sm shadow-subtle-card">
+      <CardHeader className="border-b border-border/40 pb-3">
+        <CardTitle className="text-sm font-semibold tracking-tight flex items-center gap-2">
+          <Dices className="h-4 w-4 text-emerald-500" />
+          <span>Bet simulator</span>
+        </CardTitle>
+        <CardDescription className="text-xs">
+          Runs the same series of bets 100 times with random results, to show how much luck moves a bankroll. Practice numbers only: no real money, and it does not touch your balance.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <div className="space-y-1.5">
+            <Label htmlFor="sim-win" className={label}>Win rate (%)</Label>
+            <Input id="sim-win" className="font-mono" inputMode="decimal" value={winRate} onChange={(e) => setWinRate(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sim-odds" className={label}>Odds (American)</Label>
+            <Input id="sim-odds" className="font-mono" value={odds} onChange={(e) => setOdds(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sim-stake" className={label}>{stakeMode === "dollars" ? "Stake ($ per bet)" : "Stake (% of bankroll)"}</Label>
+            <Input id="sim-stake" className="font-mono" inputMode="decimal" value={stake} onChange={(e) => setStake(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sim-bets" className={label}>Number of bets</Label>
+            <Input id="sim-bets" className="font-mono" inputMode="numeric" value={bets} onChange={(e) => setBets(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sim-bankroll" className={label}>Starting bankroll ($)</Label>
+            <Input id="sim-bankroll" className="font-mono" inputMode="decimal" value={bankroll} onChange={(e) => setBankroll(e.target.value)} />
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" className="h-8 font-mono text-xs" onClick={() => { setStakeMode(stakeMode === "dollars" ? "percent" : "dollars"); setResult(null); }}>
+            <ArrowRightLeft className="mr-1.5 h-3.5 w-3.5 text-emerald-500" /> {stakeMode === "dollars" ? "Stake as % of current bankroll" : "Stake as $ per bet"}
+          </Button>
+          <Button size="sm" className="h-8 font-mono text-xs" onClick={run}>Run 100 times</Button>
+        </div>
+        {invalid && <p className="text-xs font-mono text-rose-500">Check the inputs: win rate 0–100, American odds such as -110 or +150, and a stake, bet count and bankroll above zero.</p>}
+        {result && (
+          <>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+              <Stat label="Average final bankroll" value={money(result.average)} highlight />
+              <Stat label="Lowest final bankroll" value={money(result.lowest)} />
+              <Stat label="Highest final bankroll" value={money(result.highest)} />
+              <Stat label="Runs that ended ahead" value={`${result.ahead} of ${result.runs}`} />
+              <Stat label="Runs that went broke" value={`${result.broke} of ${result.runs}`} />
+            </div>
+            <p className="text-xs font-mono text-muted-foreground">
+              Went broke means the bankroll fell below one stake. Run it again: the same inputs give different results every time.
+            </p>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function Tools() {
   return (
     <div className="container mx-auto max-w-4xl space-y-6 px-4 py-8 animate-slide-up">
@@ -198,6 +282,7 @@ export default function Tools() {
       <OddsConverter />
       <NoVigCalc />
       <ParlayCalc />
+      <BetSimulator />
     </div>
   );
 }

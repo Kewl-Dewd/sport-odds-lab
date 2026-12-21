@@ -54,3 +54,16 @@
 - [x] Class settings enforced: journal rationale, max stake, max bets per day, allowed sports, betting windows.
 - [ ] Gradebook Project 1-4 and Participation columns — built, hidden until Kurt approves the marks table.
 - [ ] Forecast box on the bet slip — waits on Kurt choosing keep or remove.
+
+# Course structure (weeks, quizzes, grading scheme)
+
+- [x] Week is the unit on Learning, Dashboard "Assigned learning" and instructor Coursework; module number shown as a tag.
+- [x] Module quizzes sit in the week they are due (Module 4 in Week 7, Module 6 in Week 13); empty 5-question weekly check slots in Weeks 3, 5, 6, 9, 11, 12.
+- [x] Risk, tools and support lessons moved to Week 15; Weeks 14 and 15 renamed; support lesson renamed.
+- [x] CLV, Kelly, Elo and formula wording rewritten in plain words; "Odds and market report" replaces "Model-vs-market report".
+- [x] New default grading scheme shown on Learning, Course kit, For Instructors and Gradebook.
+- [x] Content fixes: Canadian statistics in Week 1, 4.5% hold, Best Return %, 750-1,000 word report, time estimates.
+- [x] Bet simulator on the Tools page.
+- [ ] Save a class's own weights — waits on Kurt approving the grading-scheme data change.
+- [ ] Weekly check questions — Kurt sends them in a later prompt.
+- [ ] New lessons — Kurt sends them, written in full, in the next prompts.

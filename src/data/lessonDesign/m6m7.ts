@@ -14,14 +14,14 @@ export const M6_M7: Record<string, LessonDesign> = {
     ],
   },
   "building-a-simple-rating-model": {
-    objectives: ["Build a simple team rating from scoring margin.", "Convert a rating difference into a win probability."],
+    objectives: ["Build a simple team rating from win percentage or scoring margin.", "Turn a rating difference into a rough win probability."],
     task: "Calculate average goal/point differential for two teams and use it to estimate who is stronger.",
     taskAnswer: "The team with higher average differential is rated stronger; home advantage can be added (≈ +0.2–0.3 goals NHL, ≈ +2–3 pts NBA).",
     reflection: "What important factor does your simple model ignore?",
     quiz: [
       q("A rating model estimates:", ["Ticket demand", "Relative team strength", "Player salaries", "TV ratings"], 1, "Ratings summarise strength."),
       q("Home advantage should:", ["Be ignored", "Be added as an adjustment", "Double the rating", "Only apply in playoffs"], 1, "Home teams win more often than average."),
-      q("Elo ratings update after:", ["Each game", "Each season only", "Never", "Each trade"], 0, "Elo adjusts ratings after every result."),
+      q("A team that is 30–20 has a win percentage of:", ["30%", "50%", "60%", "20%"], 2, "30 wins ÷ 50 games = 60%."),
     ],
   },
   "comparing-your-model-to-the-market": {
@@ -36,14 +36,14 @@ export const M6_M7: Record<string, LessonDesign> = {
     ],
   },
   "line-movement": {
-    objectives: ["Explain why lines move.", "Compare an opening price with a closing price."],
+    objectives: ["Explain why lines move.", "Name the reason behind a price change: an injury, news or where the money went."],
     task: "Pick one game. Write down its price in Markets today, then check the price again just before it starts.",
     taskAnswer: "Expect two prices and a one-line reason for the move (news, injuries or betting action).",
-    reflection: "Is getting a better price than the closing price more meaningful than winning the bet? Why?",
+    reflection: "Think of a price you saw change this week. What do you think caused it?",
     quiz: [
       q("Lines move mainly because of:", ["Random noise", "New information and betting action", "The weather only", "League orders"], 1, "Books react to news and money."),
-      q("The closing price is:", ["The first price posted", "The last price before the game starts", "The average price", "The price after the game"], 1, "The closing price is the last one before the game starts."),
-      q("Regularly getting a better price than the close suggests:", ["Luck", "Skill at finding value", "Cheating", "Nothing"], 1, "Beating the closing price over many bets is a sign of skill."),
+      q("A star player is ruled out an hour before the game. Their team's price will most likely:", ["Stay the same", "Get longer (less favoured)", "Get shorter (more favoured)", "Be removed for good"], 1, "The team is now less likely to win, so its price gets longer."),
+      q("Most of the money comes in on the home team. The book will usually:", ["Make the home price less attractive", "Make the home price more attractive", "Cancel the game", "Do nothing, ever"], 0, "The book shades the price to bring in bets on the other side."),
     ],
   },
   "why-models-fail-sample-size-overfitting-and-vari": {
@@ -58,9 +58,9 @@ export const M6_M7: Record<string, LessonDesign> = {
     ],
   },
   "assignment-model-vs-market-report": {
-    objectives: ["Evaluate your model against the market over many games.", "Communicate results with win rate, ROI and an honest view of sample size."],
-    task: "Write a 2–3 page report comparing your model's picks with the market prices over the term, using your win rate, ROI and journal entries.",
-    taskAnswer: "Grade with the Model-vs-Market Report rubric.",
+    objectives: ["Compare the prices you took with how the market moved.", "Communicate results with win rate, ROI and an honest view of sample size."],
+    task: "Write a report of 750–1,000 words plus one chart comparing your picks with the market prices over the term, using your win rate, ROI and journal entries.",
+    taskAnswer: "Grade with the Odds and Market Report rubric.",
     reflection: "What would you change about your process next time?",
     quiz: [
       q("The strongest evidence in your report is:", ["One big win", "Results over many bets, with your reasoning", "Your favourite team's record", "Number of bets"], 1, "Many bets with written reasoning say more than a few results."),

@@ -10,10 +10,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { LESSON_DESIGN, moduleQuizKey } from "@/data/lessonDesign";
+import { moduleQuizKey } from "@/data/lessonDesign";
+import { WEEKLY_CHECK_WEEKS, weeklyCheck, weeklyCheckKey } from "@/data/lessonDesign/weeklyChecks";
+import { COURSE_WEEKS } from "@/data/courseKit";
+import { courseTopicForLesson } from "@/lib/defaultCourse";
 import { LEGACY_TOPICS } from "@/data/curriculum";
 import {
-  quizComponent, DEFAULT_WEIGHTS, finalGrade, componentScores, gradebookCsv, parseMark,
+  quizComponent, DEFAULT_WEIGHTS, gradeWeightsFrom, finalGrade, componentScores, gradebookCsv, parseMark,
   AUTO_KEYS, WEIGHT_KEYS, MANUAL_ITEMS, type GradeWeights, type GradebookInput, type ManualKey, type ManualMarks, type WeightKey,
 } from "@/lib/gradebook";
 
@@ -48,7 +51,7 @@ function download(csv: string, name: string) {
 }
 
 const LABELS: Record<WeightKey, string> = {
-  quizzes: "Quizzes", lessons: "Lessons completed", journal: "Journal completion",
+  quizzes: "Module quizzes", weeklyChecks: "Weekly checks", lessons: "Lessons and reflections",
   ...(Object.fromEntries(MANUAL_ITEMS.map((i) => [i.key, i.label])) as Record<ManualKey, string>),
 };
 
@@ -72,9 +75,14 @@ export default function Gradebook() {
       ]);
       const quizKeys = new Set<string>();
       for (const l of lessons.data ?? []) {
-        if (l.curriculum_key && LESSON_DESIGN[l.curriculum_key]) quizKeys.add(l.curriculum_key);
-        if (l.curriculum_key) quizKeys.add(moduleQuizKey(LEGACY_TOPICS[l.topic] ?? l.topic));
+        // The graded quizzes are the module quizzes; lesson quizzes are practice.
+        if (l.curriculum_key) quizKeys.add(moduleQuizKey(courseTopicForLesson(l.curriculum_key) ?? LEGACY_TOPICS[l.topic] ?? l.topic));
       }
+      // Weekly checks count once their questions exist and their week has a visible lesson.
+      const visible = new Set((lessons.data ?? []).map((l) => l.curriculum_key));
+      const weeklyKeys = WEEKLY_CHECK_WEEKS
+        .filter((week) => weeklyCheck(week).length > 0 && COURSE_WEEKS.find((w) => w.week === week)?.lessons.some((k) => visible.has(k)))
+        .map(weeklyCheckKey);
       const bestByUser = new Map<string, Map<string, number>>();
       for (const a of quizzes.data ?? []) {
         const m = bestByUser.get(a.user_id) ?? new Map<string, number>();
@@ -86,7 +94,7 @@ export default function Gradebook() {
       const done = new Map<string, number>();
       for (const p of progress.data ?? []) if (ids.has(p.lesson_id)) done.set(p.user_id, (done.get(p.user_id) ?? 0) + 1);
       const stats = new Map((lb.data ?? []).map((r: any) => [r.user_id, r]));
-      return { total: ids.size, done, stats, quizKeys: [...quizKeys], bestByUser, mode };
+      return { total: ids.size, done, stats, quizKeys: [...quizKeys], weeklyKeys, bestByUser, mode };
     },
   });
 
@@ -105,7 +113,8 @@ export default function Gradebook() {
     },
   });
   const manualReady = manual?.ready === true;
-  const keys: WeightKey[] = manualReady ? WEIGHT_KEYS : AUTO_KEYS;
+  // A part is graded only when it can be marked: weekly checks once questions exist, typed marks once they can be saved.
+  const keys: WeightKey[] = (manualReady ? WEIGHT_KEYS : AUTO_KEYS).filter((k) => k !== "weeklyChecks" || (metrics?.weeklyKeys.length ?? 0) > 0);
 
   const rows: Row[] = useMemo(() => {
     if (!metrics) return [];
@@ -120,6 +129,7 @@ export default function Gradebook() {
         lessonsTotal: metrics.total,
         journalPct: s?.journal_pct == null ? null : Number(s.journal_pct),
         quizPct: quizComponent(metrics.bestByUser.get(m.user_id) ?? new Map(), metrics.quizKeys, metrics.mode),
+        weeklyPct: quizComponent(metrics.bestByUser.get(m.user_id) ?? new Map(), metrics.weeklyKeys, metrics.mode),
       };
     }).sort((a, b) => a.name.localeCompare(b.name));
   }, [roster, metrics, manual]);
@@ -145,6 +155,16 @@ export default function Gradebook() {
     qc.invalidateQueries({ queryKey: ["gradebook", classId] });
   };
   const klass = classes.find((c) => c.id === classId);
+  // The class's own grading scheme (or the course defaults) loads with the class.
+  const savedWeights = JSON.stringify(gradeWeightsFrom(klass));
+  useEffect(() => { setW(JSON.parse(savedWeights)); }, [savedWeights, classId]);
+  const canSaveWeights = !!klass && "grade_weights" in klass;
+  const saveWeights = async () => {
+    const { error } = await supabase.from("classes").update({ grade_weights: w } as never).eq("id", classId!);
+    if (error) return toast.error(`Weights not saved: ${error.message}`);
+    toast.success("Grading scheme saved for this class");
+    qc.invalidateQueries({ queryKey: ["classes"] });
+  };
 
   return (
     <div className="container py-6 space-y-6">
@@ -182,6 +202,11 @@ export default function Gradebook() {
               <Input type="number" min={0} max={100} value={w[k]} onChange={(e) => setW({ ...w, [k]: Math.max(0, Number(e.target.value) || 0) })} />
             </div>
           ))}
+          {canSaveWeights && (
+            <div className="flex items-end">
+              <Button className="w-full" variant="outline" disabled={total <= 0} onClick={saveWeights}>Save weights</Button>
+            </div>
+          )}
           <div className="flex items-end">
             <Button className="w-full" disabled={!rows.length || total <= 0}
               onClick={() => download(gradebookCsv(rows, w, keys), `${(klass?.name ?? "class").replace(/\W+/g, "_")}_gradebook.csv`)}>
@@ -195,11 +220,11 @@ export default function Gradebook() {
         <CardContent className="p-0 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground border-b">
-              <tr>{["Student", "Quizzes", "Lessons", "Journal", ...(manualReady ? MANUAL_ITEMS.map((i) => i.label) : []), "Grade"].map((h) => <th key={h} className="p-3 font-medium">{h}</th>)}</tr>
+              <tr>{["Student", "Module quizzes", ...(keys.includes("weeklyChecks") ? ["Weekly checks"] : []), "Lessons", "Journal (not graded)", ...(manualReady ? MANUAL_ITEMS.map((i) => i.label) : []), "Grade"].map((h) => <th key={h} className="p-3 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody>
-              {isLoading && <tr><td className="p-3" colSpan={keys.length + 2}>Loading…</td></tr>}
-              {!isLoading && rows.length === 0 && <tr><td className="p-3 text-muted-foreground" colSpan={keys.length + 2}>No students in this class yet.</td></tr>}
+              {isLoading && <tr><td className="p-3" colSpan={keys.length + 3}>Loading…</td></tr>}
+              {!isLoading && rows.length === 0 && <tr><td className="p-3 text-muted-foreground" colSpan={keys.length + 3}>No students in this class yet.</td></tr>}
               {rows.map((r) => {
                 const s = componentScores(r);
                 const f = (n: number | null) => (n == null ? "—" : Math.round(n));
@@ -207,6 +232,7 @@ export default function Gradebook() {
                   <tr key={r.email + r.name} className="border-b last:border-0">
                     <td className="p-3"><div className="font-medium">{r.name}</div><div className="text-xs text-muted-foreground">{r.email}</div></td>
                     <td className="p-3">{f(s.quizzes)}</td>
+                    {keys.includes("weeklyChecks") && <td className="p-3">{f(s.weeklyChecks)}</td>}
                     <td className="p-3">{r.lessonsDone}/{r.lessonsTotal}</td>
                     <td className="p-3">{f(s.journal)}</td>
                     {manualReady && MANUAL_ITEMS.map((i) => (

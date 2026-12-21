@@ -92,7 +92,7 @@ export const M4_M5: Record<string, LessonDesign> = {
   },
   variance: {
     objectives: ["Explain variance and drawdowns.", "Describe why small samples mislead."],
-    task: "Look at the class leaderboard 'Profit' view. How many bets has the top student placed? Is that enough to judge skill?",
+    task: "Look at the class leaderboard 'Best Return %' view. How many bets has the top student placed? Is that enough to judge skill?",
     taskAnswer: "Usually fewer than 50 bets; far too few. Hundreds are needed to separate skill from luck.",
     reflection: "Describe a time luck made a decision look smarter than it was.",
     quiz: [

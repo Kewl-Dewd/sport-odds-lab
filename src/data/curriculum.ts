@@ -4,10 +4,10 @@
 // Learning tab; each assigned module becomes a row in `class_lessons` and
 // shows up in the student's Assigned learning section, grouped by topic.
 //
-// Sources referenced in the responsible-play topic: National Council on
-// Problem Gambling (ncpgambling.org), the 1-800-GAMBLER helpline, Responsible
-// Gambling Council (responsiblegambling.org), GameSense, and Gamblers
-// Anonymous (gamblersanonymous.org).
+// Sources referenced in the responsible-play topic: Statistics Canada
+// (Rotermann and Gilmour, 2022), the Responsible Gambling Council
+// (responsiblegambling.org), GameSense, and Gamblers Anonymous
+// (gamblersanonymous.org).
 
 export type CurriculumKind = "lesson" | "assignment" | "rg";
 
@@ -49,13 +49,14 @@ const RAW_CURRICULUM: CurriculumTopic[] = [
 The app is simulated. The behaviour it teaches is not.
 
 ### What the research says
-- Roughly **1%** of adults meet the criteria for gambling disorder, and another **2–3%** experience problem-gambling harms (National Council on Problem Gambling).
+In Canada, about 2 in 3 people aged 15 and older (64.5%) gambled at least once in 2018. Most had no problems. But about 1 in 60 people who gambled (1.6%, or roughly 304,000 Canadians) were at moderate or severe risk of gambling problems. Men were at higher risk than women (2.0% compared with 1.2%), and so were people in lower-income households. Sports betting is more common among men: about 12% of men who gambled bet on sports, compared with about 4% of women.
+
 - **Young men aged 18–24** are the highest-risk demographic for sports betting harm — the same group most likely to be in this class.
 - Harm concentrates: a small minority of accounts generates most of the losses on commercial books.
 - Sports betting apps are designed for engagement — push notifications, same-game parlays, live betting, deposit bonuses. Every one of those features increases frequency, and frequency multiplies the house edge.
 
 ### The maths of the house edge
-At standard \u2212110 pricing the book keeps roughly 4.5–5% of every dollar wagered over time. Parlays are far worse. There is no strategy that removes the edge; there is only being right often enough to beat it, which almost nobody is.
+At standard \u2212110 pricing the book keeps roughly 4.5% of every dollar wagered over time. Parlays are far worse. There is no strategy that removes the edge; there is only being right often enough to beat it, which almost nobody is.
 
 ### Rules that actually protect people
 - Bet only money you have already decided you can lose.
@@ -65,7 +66,9 @@ At standard \u2212110 pricing the book keeps roughly 4.5–5% of every dollar wa
 - Do not bet while drinking, angry, or after a bad day.
 - Keep it a small part of how you enjoy sport.
 
-By acknowledging this module you confirm you have read it and understand that no betting strategy overcomes the house edge over time.`,
+By acknowledging this module you confirm you have read it and understand that no betting strategy overcomes the house edge over time.
+
+**Sources:** Rotermann, M. and Gilmour, H. (2022). Who gambles and who experiences gambling problems in Canada. Insights on Canadian Society, Statistics Canada (catalogue 75-006-X). Statistics Canada Open Licence. https://www150.statcan.gc.ca/n1/pub/75-006-x/2022001/article/00006-eng.htm`,
       },
       {
         key: "rg-warning-signs",
@@ -224,7 +227,7 @@ For any partnership, ask:
       {
         key: "assignment-map-a-sport-organization-s-wagering-p",
         title: "Assignment: map a sport organization's wagering partnerships",
-        minutes: 4,
+        minutes: 90,
         kind: "assignment",
         body: `## Assignment: follow one organization's money
 
@@ -290,14 +293,14 @@ Choose one professional team or league that plays in Canada, such as the Oilers,
 
 Take a typical two-sided market at \u2212110 / \u2212110 (decimal 1.909 each).
 
-- Implied probability each side: 1 / 1.909 = **52.4%**
-- Add them: 52.4% + 52.4% = **104.8%**
+- Implied probability each side: 1 / 1.909 = **52.38%**
+- Add them: 52.38% + 52.38% = **104.76%**
 
-Real probabilities must sum to 100%. The extra **4.8%** is the *overround*, or **vig** — the book's built-in margin. It is the price of doing business, and it is why a coin-flip bettor loses money slowly and inevitably.
+Real probabilities must sum to 100%. The extra **4.76%** is the *overround*, or **vig** — the book's built-in margin. It is the price of doing business, and it is why a coin-flip bettor loses money slowly and inevitably.
 
 ### Removing the vig ("no-vig" or fair odds)
 Divide each side's implied probability by the total:
-- 52.4 / 104.8 = **50.0%** fair on each side.
+- 52.38 / 104.76 = **50.0%** fair on each side.
 
 Do this on every market you take. The fair price tells you what the market really thinks; the posted price tells you what you must beat.
 
@@ -328,15 +331,15 @@ The book does not charge a commission on the side. It charges by **shading both 
 
 | | Posted | Implied |
 |---|---|---|
-| Home | −110 | 52.4% |
-| Away | −110 | 52.4% |
-| **Total** | | **104.8%** |
+| Home | −110 | 52.38% |
+| Away | −110 | 52.38% |
+| **Total** | | **104.76%** |
 
-That extra **4.8%** is the overround. Expressed as a share of the money written, the book's theoretical **hold** is:
+That extra **4.76%** is the overround. Expressed as a share of the money written, the book's theoretical **hold** is:
 
-> hold = (total implied − 100%) ÷ total implied = 4.8 / 104.8 = **4.6%**
+> hold = (total implied − 100%) ÷ total implied = 4.76 / 104.76 = **4.5%**
 
-So on a perfectly balanced book — equal money on both sides — the house keeps about **$4.60 of every $100 wagered**, no matter who wins. It never needs to pick a winner.
+So on a perfectly balanced book — equal money on both sides — the house keeps about **$4.50 of every $100 wagered**, no matter who wins. It never needs to pick a winner.
 
 ### 3. Why the book still has risk
 Real books are rarely balanced. If the whole class hammers one side, the instructor's book is **exposed**: it wins big if that side loses and loses big if it wins. Your instructor can see this live on the class Book dashboard — handle, payouts, exposure by game, and hold %.
@@ -390,7 +393,7 @@ Hold is the share of all money bet that the book keeps. For a two-way market wit
 
 **Theoretical hold = 1 − 1 ÷ (p1 + p2)**
 
-At −110 / −110, each side implies 52.38%, which adds up to 104.76%. The hold is 1 − 1/1.0476 ≈ **4.5%**.
+At −110 / −110, each side implies 52.38%, which adds up to 104.76%. The hold is 4.76 / 104.76 = **4.5%**.
 
 ### Theoretical return to player (RTP)
 RTP = 1 − hold. At standard −110 pricing, bettors get about **95.5 cents back per dollar** on average. Casino slots usually return 85–95%.
@@ -436,7 +439,7 @@ Try the **Parlay calculator** on the Tools page and watch the combined edge grow
       {
         key: "betting-quiz",
         title: "Assignment: price a game yourself",
-        minutes: 20,
+        minutes: 60,
         kind: "assignment",
         body: `## Beat the board
 
@@ -470,20 +473,12 @@ Your bankroll is your ability to keep playing. Blow it up and even a genuine edg
 ### Flat staking
 Bet the same percentage — commonly **1–2%** of the starting bankroll — on every position. Boring, robust, and the default recommendation for this class.
 
-### Kelly criterion
-Kelly gives the mathematically growth-optimal stake:
-
-\`f = (bp \u2212 q) / b\`
-
-where \`b\` = decimal odds − 1, \`p\` = your win probability, \`q\` = 1 − p.
-
-Example: odds 2.50 (b = 1.5), your p = 0.45, q = 0.55 → f = (1.5 × 0.45 − 0.55) / 1.5 = **8.3%** of bankroll.
-
-Full Kelly is violently volatile and assumes your probability estimate is correct — it never is. Practitioners use **quarter Kelly** or **half Kelly**, which keeps most of the growth with a fraction of the drawdown.
+### Why not bet more when you feel sure?
+Your own estimate of a team's chance is never exact. If you bet big every time you feel confident, one wrong estimate can cost you weeks of careful bets. Small, equal stakes mean a mistake is only ever a small mistake.
 
 ### Non-negotiables
 - Never increase stake size to recover a loss.
-- Size on your edge, not your confidence or your mood.
+- Keep the same stake size whatever your confidence or your mood.
 - Cap total open exposure (a common rule: no more than 10–15% of bankroll at risk at once).`,
       },
       {
@@ -502,7 +497,7 @@ A bettor with a genuine 3% edge at even-ish odds will still have losing stretche
 
 ### What to do about it
 - Judge process, not outcome: was the price good, was the stake right, was the reasoning written down?
-- Compare the price you took with the closing price — it tells you more than a short run of results.
+- Read your journal entries back — your reasons tell you more than a short run of results.
 - Never re-size your bets because of a short run in either direction.
 
 **Classroom implication:** a semester is a small sample. The leaderboard winner is often the luckiest competent player, not the best analyst. Your journal is where the real skill shows.`,
@@ -525,7 +520,7 @@ Positive EV over many bets is the entire game.
 - **Information speed** — reacting to a lineup or weather change before the price does.
 - **Niche markets** — lower limits and less attention mean softer prices than a marquee game.
 - **Price shopping** — taking the best available number moves your break-even meaningfully.
-- **Model discipline** — a simple model applied consistently beats gut feel applied erratically.
+- **Discipline** — a simple method applied the same way every time beats gut feel.
 
 ### Where edges do not come from
 Recent results, team loyalty, "due for a win", parlay dreams, or a system with no measurement.`,
@@ -551,7 +546,7 @@ Recent results, team loyalty, "due for a win", parlay dreams, or a system with n
 - **MoneyPuck, Natural Stat Trick** (hockey): expected goals and shot data.
 - **Baseball Savant / Retrosheet** (baseball): pitch-level and historical game logs.
 - **Kaggle open datasets**: ready-made historical results and odds.
-- **This app's history**: your past bets, forecasts and closing lines.
+- **This app's history**: your past bets and journal entries.
 
 Always check the site's terms of use before scraping, and credit the source.
 
@@ -573,28 +568,27 @@ Goal or run differential, home/away, rest days, back-to-backs, starting goalie o
         title: "Building a simple rating model",
         minutes: 4,
         kind: "lesson",
-        body: `## A rating model in a spreadsheet
+        body: `## A team rating in a spreadsheet
 
-### Option 1: Elo ratings
-Elo was invented for chess and is widely used in sports (FiveThirtyEight published open NFL, NBA and MLB Elo data).
+A rating is one number per team that says how strong it has been so far. Two simple ways to make one:
 
-1. Every team starts at **1500**.
-2. Expected win chance for team A: **E = 1 ÷ (1 + 10^((Rb − Ra) ÷ 400))**
-3. After the game: **new rating = old + K × (result − E)**, where result is 1 for a win and 0 for a loss. K is often 20.
-4. Add about 50–100 points to the home team's rating before calculating E.
+### Option 1: Win percentage
+1. For each team, divide wins by games played. A team that is 30–20 has a rating of **60%**.
+2. Compare the two teams. The team with the higher win percentage is the stronger side on paper.
+3. Give the home team a small boost. Home teams win a little more than half of all games in most leagues.
 
-A 100-point gap gives the stronger team about a **64%** win chance.
+### Option 2: Scoring margin
+Average goal (or run, or point) difference per game. A team that scores 3.2 and allows 2.7 has a margin of **+0.5**. Margin often says more than wins alone, because it also counts how close the games were.
 
-### Option 2: Points-differential rating
-Average goal (or run) differential per game, adjusted for home advantage. Convert it to a probability with a simple lookup from past games: "teams +0.5 goals better won X% of the time."
+To turn a margin into a chance of winning, look at past games: "teams that were about half a goal better won roughly X% of the time."
 
 ### Turning it into a forecast
-Your model outputs a probability, for example 58%. Enter it as your **forecast** on the bet slip. The app then shows your EV against the market price.
+Your rating gives you a probability, for example 58%. Enter it as your **forecast** on the bet slip. The app then shows how your number compares with the market price.
 
 ### Keep it simple
-A model with three good inputs that you understand beats a model with thirty you can't explain. Write down the rules **before** you look at tonight's odds.
+A rating with three inputs that you understand beats one with thirty you can't explain. Write down your rules **before** you look at tonight's odds.
 
-**Sources:** Wikipedia, "Elo rating system" (CC BY-SA); FiveThirtyEight open data on GitHub (CC BY 4.0).`,
+**Sources:** official league standings; sports-reference.com.`,
       },
       {
         key: "comparing-your-model-to-the-market",
@@ -626,25 +620,30 @@ If the market does better than your model over 100+ games, that is a normal and 
       },
       {
         key: "line-movement",
-        title: "Line movement, information and market efficiency",
+        title: "Line movement and why prices change",
         minutes: 4,
         kind: "lesson",
         body: `## Why the number changes
 
-In this app the line only moves when the **live odds feed** moves — your own bet never changes the price (see "How the book makes money"). Out in the market, prices move for two reasons:
-1. **Information** — an injury, a lineup scratch, weather, a goalie announcement.
-2. **Money** — the book adjusts to balance its exposure.
+A price is not fixed. The same game can open at −120 on Monday and sit at −140 by game time. In this app the price only changes when the **live odds feed** changes — your own bet never moves it (see "How the book makes money").
 
-### Closing line value (CLV)
-The **closing line** is the last price before kick-off. It is the single best publicly available estimate of true probability, because it contains every piece of information and every dollar of sharp money.
+Out in the market, prices move for three main reasons.
 
-If you consistently bet at prices better than the close — you took +150 and it closed +120 — you have **positive CLV**. Over a large sample, CLV predicts profitability far better than your win rate does. This app records the closing odds on your settled bets for exactly this reason.
+### 1. Injuries and lineups
+A star player is ruled out, or a starting goalie or pitcher is confirmed. The team's chance of winning really has changed, so the price changes with it.
 
-### How to use it
-- Beating the close on 55%+ of your bets means your process has an edge, even in a losing month.
-- Consistently getting worse prices than the close means you are the money the market moves against.
+### 2. News
+Weather for an outdoor game, travel problems, a coaching change, a team resting players before the playoffs. Anything that changes how the game is likely to go can change the price.
 
-**Take-away:** grade yourself on the price you got, not just the result you got.`,
+### 3. Where the money goes
+If most of the money comes in on one team, the book is exposed: it loses heavily if that team wins. To protect itself, the book makes that team's price less attractive and the other side's price more attractive, so new bets even things out.
+
+### What this means for you
+- The price you see is the price you get. If it changes later, your bet keeps the price on your slip.
+- A price that moves after you bet does not make your bet right or wrong. It tells you that new information arrived, or that money came in on one side.
+- When a price moves a lot, look for the reason before you bet. There is almost always a piece of news behind it.
+
+**Take-away:** prices move because of new information and because of money. Asking "why did this move?" is one of the most useful habits in this course.`,
       },
       {
         key: "why-models-fail-sample-size-overfitting-and-vari",
@@ -654,7 +653,7 @@ If you consistently bet at prices better than the close — you took +150 and it
         body: `## Three ways a good-looking model fools you
 
 ### 1. Sample size
-A bettor who wins 55% of 40 bets could easily have a true win rate of 50%. The standard error of a win rate is about √(p(1−p)/n). For n = 40 that is ±7.9 points. You need **hundreds to thousands** of bets before a 2–3 point edge is distinguishable from luck.
+A bettor who wins 55% of 40 bets could easily be a 50% bettor who had a lucky month. With only 40 bets, luck alone can move a win rate up or down by about 8 points. You need **hundreds to thousands** of bets before a small edge can be told apart from luck.
 
 ### 2. Overfitting
 If you add enough rules ("home teams on Tuesdays after a loss when it snows…"), any model can fit past results perfectly. It is memorizing noise, not learning patterns.
@@ -674,24 +673,25 @@ Even a correct 55% forecast loses 45% of the time. Losing streaks of 6–8 bets 
       },
       {
         key: "assignment-model-vs-market-report",
-        title: "Assignment: model vs. market report",
-        minutes: 4,
+        title: "Assignment: odds and market report",
+        minutes: 180,
         kind: "assignment",
-        body: `## Assignment: model vs. market report
+        body: `## Assignment: odds and market report
 
 Over at least **two weeks** (or the betting window your instructor sets):
 
-1. **Build** a simple model (Elo, points differential, or one of your own) and write down its rules **before** you start.
-2. **Forecast** every game you bet in the app using your model's probability. Bet only small, consistent stakes.
-3. **Report** (500–750 words plus one chart):
-   - Your model's rules and data sources.
+1. **Choose** the games you will follow and write down, before you bet, how you will decide which side to take.
+2. **Bet** small, consistent stakes in the app and journal every bet.
+3. **Report** (750–1,000 words plus one chart):
+   - How you chose your bets and where your information came from.
    - Your win rate and ROI on settled bets (from My Bets), next to the prices you took.
-   - For three games, the price when you bet and the closing price. Which way did it move?
+   - For three games, the price when you bet and the price just before the game started. Which way did it move, and what was the reason (an injury, news, or where the money went)?
+   - The implied probability and the fair (no-vig) probability for those three games, and what the book's margin was.
    - Were you overconfident or underconfident? Use your journal confidence ratings.
-   - Your profit/loss, and why it does or doesn't tell you whether the model is good.
-   - One change you would make, and how you would test it without overfitting.
+   - Your profit/loss, and why it does or doesn't tell you whether your decisions were good.
+   - One change you would make next time.
 
-**Grading:** method and honesty (40%), correct use of win rate, ROI and price comparisons (40%), reflection (20%). A model that loses money but is analysed well can earn full marks.`,
+**Grading:** method and honesty (40%), correct use of win rate, ROI and price comparisons (40%), reflection (20%). A report on bets that lost money but is analysed well can earn full marks.`,
       },
     ],
   },
@@ -837,7 +837,7 @@ Watch one game broadcast and count every betting reference: ads, odds on screen,
       },
       {
         key: "support-and-referral-pathways-in-alberta",
-        title: "Support and referral pathways",
+        title: "Support and referral pathways in your province",
         minutes: 4,
         kind: "lesson",
         body: `## Where to go for help in {province}

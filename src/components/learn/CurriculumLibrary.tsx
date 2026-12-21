@@ -15,7 +15,8 @@ import { LessonMarkdown } from "@/components/learn/LessonMarkdown";
 import { useAssignedLessons, useSetCurriculumVisibility } from "@/hooks/useCurriculum";
 import { useMyClasses } from "@/features/classes/useClasses";
 import { classSettingsFrom, fillPlaceholders } from "@/lib/classSettings";
-import { courseWeekForLesson, FULL_COURSE_ENTRIES, isCourseLessonVisible } from "@/lib/defaultCourse";
+import { courseModuleNumber, formatMinutes, FULL_COURSE_ENTRIES, isCourseLessonVisible } from "@/lib/defaultCourse";
+import { COURSE_WEEKS } from "@/data/courseKit";
 
 type LibraryView = "course" | "library";
 
@@ -65,10 +66,13 @@ export function CurriculumLibrary({ classId }: { classId: string }) {
   };
 
   const renderView = (which: LibraryView) => {
-    const topics = CURRICULUM.map((topic) => ({
-      topic,
-      entries: topic.modules
-        .map((module) => ({ module, topicKey: topic.key }))
+    // Same 15 weeks, in week order, as the student Learning page.
+    const entryByKey = new Map(FULL_COURSE_ENTRIES.map((entry) => [entry.module.key, entry]));
+    const topics = COURSE_WEEKS.map((week) => ({
+      topic: { key: `week-${week.week}`, week },
+      entries: week.lessons
+        .map((key) => entryByKey.get(key))
+        .filter((entry): entry is (typeof FULL_COURSE_ENTRIES)[number] => !!entry)
         .filter(({ module }) => isCourseLessonVisible(assignedByKey.get(module.key)) === (which === "course")),
     })).filter(({ entries }) => entries.length > 0);
 
@@ -86,39 +90,40 @@ export function CurriculumLibrary({ classId }: { classId: string }) {
           <AccordionItem key={`${which}-${topic.key}`} value={topic.key}>
             <AccordionTrigger className="text-left">
               <span className="flex flex-1 items-center gap-2 pr-3">
-                <span className="text-sm font-medium">{topic.title}</span>
+                <Badge variant="secondary" className="shrink-0 text-xs">Week {topic.week.week}</Badge>
+                <span className="text-sm font-medium">{topic.week.title}</span>
                 <Badge variant="outline" className="text-xs">{entries.length} {which === "course" ? "visible" : "hidden"}</Badge>
                 <span className="ml-auto hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
-                  <Clock className="h-3 w-3" /> {entries.reduce((sum, entry) => sum + entry.module.minutes, 0)} min
+                  <Clock className="h-3 w-3" /> {formatMinutes(entries.reduce((sum, entry) => sum + entry.module.minutes, 0))}
                 </span>
               </span>
             </AccordionTrigger>
             <AccordionContent className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="max-w-xl text-sm text-muted-foreground">{topic.summary}</p>
+                <p className="max-w-xl text-sm text-muted-foreground">In-class activity: {topic.week.activity}{topic.week.assessment ? ` Due this week: ${topic.week.assessment}.` : ""}</p>
                 <Button
                   size="sm"
                   variant="outline"
                   disabled={busy !== null}
                   onClick={() => setVisibility(`${which}-${topic.key}`, entries, which === "library")}
                 >
-                  {which === "course" ? <><EyeOff className="mr-1.5 h-3.5 w-3.5" /> Move topic to library</> : <><RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Restore topic</>}
+                  {which === "course" ? <><EyeOff className="mr-1.5 h-3.5 w-3.5" /> Move week to library</> : <><RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Restore week</>}
                 </Button>
               </div>
               <div className="space-y-2">
                 {entries.map(({ module, topicKey }) => {
-                  const week = courseWeekForLesson(module.key);
+                  const moduleNumber = courseModuleNumber(module.key);
                   return (
                     <div key={module.key} className="rounded-lg border p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-sm font-medium">{module.title}</span>
-                            {week && <Badge variant="secondary" className="text-xs">Week {week}</Badge>}
+                            {moduleNumber && <Badge variant="secondary" className="text-xs">Module {moduleNumber}</Badge>}
                             {module.kind === "assignment" && <Badge variant="outline" className="text-xs">Assignment</Badge>}
                             {module.requiresAck && <Badge variant="outline" className="text-xs">Acknowledgment</Badge>}
                           </div>
-                          <p className="mt-0.5 text-xs text-muted-foreground">~{module.minutes} min {module.kind === "assignment" ? "to complete" : "read"}</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">~{formatMinutes(module.minutes)} {module.kind === "assignment" ? "to complete" : "read"}</p>
                         </div>
                         <Button
                           size="sm"

@@ -1,19 +1,31 @@
 import { describe, it, expect } from "vitest";
-import { finalGrade, DEFAULT_WEIGHTS, AUTO_KEYS, gradebookCsv, quizComponent, parseMark } from "./gradebook";
+import { finalGrade, DEFAULT_WEIGHTS, AUTO_KEYS, gradebookCsv, quizComponent, parseMark, gradeWeightsFrom, syllabusWeights } from "./gradebook";
 import { LESSON_DESIGN, moduleQuiz, scoreQuiz } from "@/data/lessonDesign";
 import { CURRICULUM_MODULES, CURRICULUM } from "@/data/curriculum";
-import { COURSE_WEEKS, SYLLABUS_WEIGHTS } from "@/data/courseKit";
+import { COURSE_WEEKS } from "@/data/courseKit";
 import { buildSchedule, COURSE_PLANS } from "@/data/coursePlans";
 import { findCurriculumModule, GATE_LESSON_KEYS } from "@/data/curriculum";
 
 const full = { project1: 100, project2: 100, project3: 100, project4: 100, participation: 100 };
-const base = { name: "A", email: "a@x.ca", lessonsDone: 10, lessonsTotal: 10, journalPct: 100, quizPct: 100, manual: full };
+const base = { name: "A", email: "a@x.ca", lessonsDone: 10, lessonsTotal: 10, journalPct: 100, quizPct: 100, weeklyPct: 100, manual: full };
 
 describe("gradebook", () => {
-  it("default weights match the syllabus and add to 100", () => {
+  it("default weights are the syllabus grading scheme and add to 100", () => {
+    expect(DEFAULT_WEIGHTS).toEqual({
+      quizzes: 15, weeklyChecks: 5, lessons: 15,
+      project1: 10, project2: 15, project3: 20, project4: 15, participation: 5,
+    });
     expect(Object.values(DEFAULT_WEIGHTS).reduce((t, n) => t + n, 0)).toBe(100);
-    expect(SYLLABUS_WEIGHTS.reduce((t, w) => t + parseInt(w.weight, 10), 0)).toBe(100);
-    expect(SYLLABUS_WEIGHTS.map((w) => parseInt(w.weight, 10))).toEqual(Object.values(DEFAULT_WEIGHTS));
+    expect(syllabusWeights().map((w) => `${w.item} ${w.weight}`)).toEqual([
+      "Module quizzes (7) 15%", "Weekly checks (6) 5%", "Lesson completion and reflections 15%",
+      "Project 1: Partnership map 10%", "Project 2: Price-a-game 15%", "Project 3: Odds and market report 20%",
+      "Project 4: Journal portfolio 15%", "Participation 5%",
+    ]);
+  });
+  it("a class's saved weights replace the defaults, part by part", () => {
+    expect(gradeWeightsFrom(null)).toEqual(DEFAULT_WEIGHTS);
+    expect(gradeWeightsFrom({ grade_weights: { quizzes: 25, project4: 5 } })).toEqual({ ...DEFAULT_WEIGHTS, quizzes: 25, project4: 5 });
+    expect(gradeWeightsFrom({ grade_weights: { quizzes: "x", lessons: -3 } })).toEqual(DEFAULT_WEIGHTS);
   });
   it("perfect student gets 100", () => expect(finalGrade(base, DEFAULT_WEIGHTS)).toBe(100));
   it("projects and participation count at their syllabus weight", () => {
@@ -22,11 +34,15 @@ describe("gradebook", () => {
     // Participation is worth 5: left blank costs 5 points.
     expect(finalGrade({ ...base, manual: { ...full, participation: null } }, DEFAULT_WEIGHTS)).toBe(95);
   });
-  it("missing work counts as zero", () =>
-    expect(finalGrade({ ...base, journalPct: null }, DEFAULT_WEIGHTS)).toBe(90));
-  it("missing quizzes count as zero", () => expect(finalGrade({ ...base, quizPct: null }, DEFAULT_WEIGHTS)).toBe(80));
+  it("journal completion is shown but is not a graded part", () =>
+    expect(finalGrade({ ...base, journalPct: null }, DEFAULT_WEIGHTS)).toBe(100));
+  it("missing module quizzes cost 15 and missing weekly checks cost 5", () => {
+    expect(finalGrade({ ...base, quizPct: null }, DEFAULT_WEIGHTS)).toBe(85);
+    expect(finalGrade({ ...base, weeklyPct: null }, DEFAULT_WEIGHTS)).toBe(95);
+  });
   it("can grade on the automatic parts only", () =>
-    expect(finalGrade({ ...base, manual: undefined, journalPct: 50 }, DEFAULT_WEIGHTS, AUTO_KEYS)).toBe(87.5));
+    // quizzes 15 + weekly checks 5 + lessons 15 = 35; half the lessons loses 7.5 of 35.
+    expect(finalGrade({ ...base, manual: undefined, lessonsDone: 5 }, DEFAULT_WEIGHTS, AUTO_KEYS)).toBe(78.6));
   it("typed marks are kept between 0 and 100; blank is no mark", () => {
     expect(parseMark("85")).toBe(85);
     expect(parseMark("140")).toBe(100);

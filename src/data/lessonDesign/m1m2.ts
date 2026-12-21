@@ -115,7 +115,7 @@ export const M1_M2: Record<string, LessonDesign> = {
     taskAnswer: "Look for a specific reason backed by evidence (injury report, rating, rest days), not 'they're good'.",
     reflection: "Describe a bet that won for the wrong reason, or lost for the right one.",
     quiz: [
-      q("Judging a decision only by its result is called:", ["Calibration", "Resulting (outcome bias)", "Hedging", "Arbitrage"], 1, "Resulting confuses outcome with decision quality."),
+      q("Judging a decision only by its result is called:", ["Line shopping", "Resulting (outcome bias)", "Hedging", "Arbitrage"], 1, "Resulting confuses outcome with decision quality."),
       q("Best evidence for a journal entry:", ["'Gut feeling'", "A specific stat or news item", "A friend's tip", "The team colour"], 1, "Specific, checkable evidence makes reasoning gradeable."),
       q("Journal completion is:", ["Ignored", "A graded component in the gradebook", "Only for instructors", "Optional for contests"], 1, "Instructors can weight journal completion in the gradebook."),
     ],
