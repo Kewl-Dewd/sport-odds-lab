@@ -13,6 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CURRICULUM } from "@/data/curriculum";
 import { LessonMarkdown } from "@/components/learn/LessonMarkdown";
 import { useAssignedLessons, useSetCurriculumVisibility } from "@/hooks/useCurriculum";
+import { useMyClasses } from "@/features/classes/useClasses";
+import { classSettingsFrom, fillPlaceholders } from "@/lib/classSettings";
 import { courseWeekForLesson, FULL_COURSE_ENTRIES, isCourseLessonVisible } from "@/lib/defaultCourse";
 
 type LibraryView = "course" | "library";
@@ -20,6 +22,8 @@ type LibraryView = "course" | "library";
 export function CurriculumLibrary({ classId }: { classId: string }) {
   const { data: assigned = [] } = useAssignedLessons(classId);
   const setCourseVisibility = useSetCurriculumVisibility();
+  const { data: myClasses = [] } = useMyClasses();
+  const classSettings = useMemo(() => classSettingsFrom(myClasses.find((klass) => klass.id === classId)), [myClasses, classId]);
   const [dueAt, setDueAt] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [view, setView] = useState<LibraryView>("course");
@@ -127,7 +131,7 @@ export function CurriculumLibrary({ classId }: { classId: string }) {
                       </div>
                       <details className="mt-2">
                         <summary className="cursor-pointer text-xs text-primary">Preview unchanged content</summary>
-                        <div className="mt-2 border-t pt-2"><LessonMarkdown body={module.body} /></div>
+                        <div className="mt-2 border-t pt-2"><LessonMarkdown body={fillPlaceholders(module.body, classSettings)} /></div>
                       </details>
                     </div>
                   );

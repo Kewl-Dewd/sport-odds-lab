@@ -21,3 +21,15 @@
 - [x] Keep instructor-only teaching notes and answer keys out of the student view.
 - [x] Verify instructor visibility controls, hide/restore, and student visibility on desktop and mobile.
 - [x] Learning page as one 15-week LMS shell (weeks hold lessons, quizzes, due work; syllabus panel)
+
+# Licensing for any college or university
+
+- [x] Remove institution and course names from lessons, quizzes, course kit, support page and email samples.
+- [x] Province table (all 13, every row "to verify") and lesson placeholders with safe fallbacks.
+- [x] Alberta-only wording in general lessons replaced with Canadian context.
+- [x] Sources check for NonCommercial licences (none found).
+- [ ] Class settings fields and form — waits on Kurt approving the data changes.
+- [ ] Institutions and the Institution admin role — waits on the same approval.
+- [ ] Remove the "SPM2020" example text on the join/create class screens — waits on permission to edit the protected class screens.
+- [ ] Syllabus and course kit print with the chosen class's settings — after class settings exist.
+- [ ] Turn on each province's details once Kurt confirms its row.

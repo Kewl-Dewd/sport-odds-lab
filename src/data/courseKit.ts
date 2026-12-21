@@ -5,8 +5,8 @@
 export interface CourseOutcome { code: string; text: string; modules: number[] }
 
 export const COURSE_OUTCOMES: CourseOutcome[] = [
-  { code: "CLO1", text: "Explain the real-world risks of sports wagering and identify support resources in Alberta.", modules: [1, 7] },
-  { code: "CLO2", text: "Describe the legal, regulatory and commercial structure of sports wagering in Canada and Alberta.", modules: [3] },
+  { code: "CLO1", text: "Explain the real-world risks of sports wagering and identify support resources in {province}.", modules: [1, 7] },
+  { code: "CLO2", text: "Describe the legal, regulatory and commercial structure of sports wagering in Canada and {province}.", modules: [3] },
   { code: "CLO3", text: "Convert odds between formats and calculate implied probability, overround, no-vig probability and expected value.", modules: [2, 4] },
   { code: "CLO4", text: "Explain how a sportsbook earns its margin, and analyse handle, payouts and hold for a class book.", modules: [4, 5] },
   { code: "CLO5", text: "Build a simple forecasting model and evaluate it against market prices using Brier score, calibration and closing line value.", modules: [5, 6] },
@@ -26,13 +26,13 @@ export interface CourseWeek {
 
 export const COURSE_WEEKS: CourseWeek[] = [
   { week: 1, title: "Course launch and the real-world risks", topicKey: "responsible-play", lessons: ["rg-risks", "rg-warning-signs", "rg-reflection"], activity: "Join the class, set personal limits, find support resources.", assessment: "Module 1 quiz",
-    slides: ["Welcome: a classroom sportsbook, simulated money only", "Course outcomes and how grading rewards analysis, not winnings", "Who is most at risk: young men 18–24", "The house edge at -110 in one picture", "Warning signs and how to talk to a friend", "Alberta support: 1-866-332-2322, GameSense, campus counselling", "Activity: write your personal limits"] },
+    slides: ["Welcome: a classroom sportsbook, simulated money only", "Course outcomes and how grading rewards analysis, not winnings", "Who is most at risk: young men 18–24", "The house edge at -110 in one picture", "Warning signs and how to talk to a friend", "Support in {province}: {helpline}, campus counselling", "Activity: write your personal limits"] },
   { week: 2, title: "Using the app and your first forecast", topicKey: "using-the-app", lessons: ["intro-welcome", "intro-tour", "app-markets", "app-slip", "app-portfolio", "app-journal", "intro-first-bet"], activity: "Place and journal a first forecasted bet.", assessment: "Module 2 quiz; first journal entry",
     slides: ["Tour: Markets, My Bets, Journal, Learning, Calibration", "Reading the board: moneyline, spread, total", "The bet slip: stake, to win, total payout", "Why you forecast before you see the price (anchoring)", "Bankroll, at risk and P&L", "What makes a gradeable journal entry", "Live demo: instructor places and journals a bet"] },
   { week: 3, title: "Canada's wagering industry", topicKey: "canadian-industry", lessons: ["single-event-wagering-in-canada-after-bill-c-218", "who-regulates-aglc-igaming-ontario-and-provincia", "operator-models-provincial-monopoly-private-lice"], activity: "Classify sportsbooks you see advertised by operating model.",
     slides: ["Before 2021: parlay-only provincial lotteries", "Bill C-218 and single-event wagering", "Regulator vs operator", "Three models: monopoly, licensed private, grey market", "Ontario 2022 and what it changed", "Discussion: can a province run and regulate gambling?"] },
-  { week: 4, title: "Following the money and Alberta law", topicKey: "canadian-industry", lessons: ["leagues-teams-broadcasters-and-sportsbooks-follo", "ab-legal-basics", "ab-igaming-act", "ab-integrity-ads", "assignment-map-a-sport-organization-s-wagering-p"], activity: "Start the partnership map project.", assessment: "Project 1: Partnership map; Module 3 quiz",
-    slides: ["Handle, GGR and where the money goes", "Leagues, data deals and sponsorships", "Alberta: age 18, AGLC, PlayAlberta", "iGaming Alberta Act and the July 2026 open market", "Integrity rules and player protections", "Project 1 brief and rubric walkthrough"] },
+  { week: 4, title: "Following the money and provincial law", topicKey: "canadian-industry", lessons: ["leagues-teams-broadcasters-and-sportsbooks-follo", "ab-legal-basics", "ab-igaming-act", "ab-integrity-ads", "assignment-map-a-sport-organization-s-wagering-p"], activity: "Start the partnership map project.", assessment: "Project 1: Partnership map; Module 3 quiz",
+    slides: ["Handle, GGR and where the money goes", "Leagues, data deals and sponsorships", "{province}: legal age {legal_age}, regulator {regulator}", "Case study: Alberta's 2026 open market", "Integrity rules and player protections", "Project 1 brief and rubric walkthrough"] },
   { week: 5, title: "Reading odds", topicKey: "how-betting-works", lessons: ["odds-formats", "implied-vig"], activity: "Convert ten prices and compute no-vig for three games.",
     slides: ["American, decimal, fractional", "Favourites and underdogs", "Odds to implied probability", "Overround: why it sums past 100%", "No-vig probability step by step", "Practice with the Tools page"] },
   { week: 6, title: "How the book makes money", topicKey: "how-betting-works", lessons: ["how-the-book-earns", "bet-types"], activity: "Review the class Book summary together.",

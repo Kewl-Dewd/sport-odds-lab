@@ -66,8 +66,8 @@ export const template: TemplateEntry = {
   subject: (data) => `You're invited to ${data.className ?? 'a class'} on Sports Market Lab`,
   displayName: 'Class invitation',
   previewData: {
-    className: 'SPMT 340 — Fall 2026',
-    instructorName: 'Kurt Spady',
+    className: 'Sports Market Lab — Fall 2026',
+    instructorName: 'Your instructor',
     joinCode: 'K7XQ2M',
     inviteUrl: 'https://sportsmarketlab.com/join/K7XQ2M',
   },

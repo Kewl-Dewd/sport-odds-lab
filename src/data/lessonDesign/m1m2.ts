@@ -21,15 +21,15 @@ export const M1_M2: Record<string, LessonDesign> = {
     objectives: [
       "Recognise behavioural warning signs of problem gambling.",
       "Describe a supportive way to raise concerns with a friend.",
-      "Name at least one Alberta support line.",
+      "Name at least one support line you could call.",
     ],
     task: "Open the Support page in the app and save one helpline number to your phone.",
-    taskAnswer: "The Alberta Addiction Helpline (1-866-332-2322, 24/7) is the expected answer; any listed resource is acceptable.",
+    taskAnswer: "Expected: the helpline for {province} ({helpline}); any resource listed on the Support page is acceptable.",
     reflection: "If a friend showed two of the warning signs, what would you actually say to them? Write the first sentence.",
     quiz: [
       q("Which is a warning sign?", ["Betting the same small amount weekly", "Chasing losses with bigger bets", "Watching games without betting", "Tracking bets in a journal"], 1, "Chasing losses is one of the clearest signs that betting is out of control."),
       q("The best way to start a conversation with a friend about their betting is to:", ["Lecture them about odds", "Describe what you've noticed without judgement", "Tell their family first", "Ignore it until it gets worse"], 1, "Calm, specific, non-judgemental observations make people more willing to talk."),
-      q("Help lines in Alberta are:", ["Only for people in crisis", "Free, confidential and available 24/7", "Only available by referral", "Only for adults over 25"], 1, "Alberta's helpline is free, confidential and open around the clock to anyone, including friends and family."),
+      q("Problem-gambling help lines in Canada are:", ["Only for people in crisis", "Free and confidential", "Only available by referral", "Only for adults over 25"], 1, "Provincial and territorial help lines are free, confidential and open to anyone, including friends and family."),
     ],
   },
   "rg-reflection": {

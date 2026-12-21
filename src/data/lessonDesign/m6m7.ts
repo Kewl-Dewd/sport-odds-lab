@@ -93,7 +93,7 @@ export const M6_M7: Record<string, LessonDesign> = {
   "risk-indicators-among-post-secondary-students": {
     objectives: ["Describe risk factors for students.", "Identify campus supports."],
     task: "Find your campus counselling contact and add it to your journal.",
-    taskAnswer: "For Olds College: Counselling Services via Student Services; any campus contact is acceptable.",
+    taskAnswer: "Your institution's counselling or student services office; any campus contact is acceptable.",
     reflection: "Why might college students be particularly targeted by betting ads?",
     quiz: [
       q("A student risk factor:", ["Stable routine", "Easy app access plus financial stress", "Not watching sports", "Low phone use"], 1, "Access plus stress raises risk."),
@@ -103,7 +103,7 @@ export const M6_M7: Record<string, LessonDesign> = {
   },
   "responsible-gambling-tools-what-operators-and-re": {
     objectives: ["List operator RG tools.", "Evaluate their effectiveness."],
-    task: "Compare RG tools on PlayAlberta vs one other licensed operator.",
+    task: "Compare RG tools on your provincial betting site vs one other licensed operator.",
     taskAnswer: "Expect deposit/loss/time limits, self-exclusion, reality checks, activity statements.",
     reflection: "Which tool would you actually use, and which would you ignore?",
     quiz: [
@@ -124,12 +124,12 @@ export const M6_M7: Record<string, LessonDesign> = {
     ],
   },
   "support-and-referral-pathways-in-alberta": {
-    objectives: ["Identify Alberta support services.", "Describe how to refer someone."],
+    objectives: ["Identify support services in your province.", "Describe how to refer someone."],
     task: "Visit the Support page and identify two services and how to contact them.",
-    taskAnswer: "Alberta Addiction Helpline 1-866-332-2322; GameSense; campus counselling.",
+    taskAnswer: "The helpline for {province} ({helpline}); the Responsible Gambling Council; campus counselling.",
     reflection: "What makes it hard for someone to reach out for help?",
     quiz: [
-      q("The Alberta Addiction Helpline is available:", ["Weekdays only", "24/7", "Mornings only", "By appointment"], 1, "It's free, confidential and 24/7."),
+      q("Calling a provincial problem-gambling helpline is:", ["Only for people in crisis", "Free and confidential", "Reported to your school", "Paid by the minute"], 1, "Help lines are free and confidential; you don't need to be in crisis to call."),
       q("GameSense is:", ["A betting app", "A responsible-gambling information program", "A sports league", "A tax"], 1, "GameSense provides RG information."),
       q("Referring a friend means:", ["Forcing them", "Sharing resources and encouraging contact", "Reporting them to police", "Ignoring it"], 1, "Support, not pressure."),
     ],

@@ -20,6 +20,8 @@ export interface AssignedLesson {
   due_at: string | null;
   sort_order: number;
   is_published: boolean;
+  /** Set when the lesson needs province details the class has not provided. */
+  provinceNote?: boolean;
 }
 
 const SELECT =

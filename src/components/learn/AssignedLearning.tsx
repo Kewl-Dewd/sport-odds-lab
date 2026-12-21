@@ -14,7 +14,9 @@ import { LessonMarkdown } from "@/components/learn/LessonMarkdown";
 import { getDefaultCourseLessons, useAssignedLessons, topicTitle, type AssignedLesson } from "@/hooks/useCurriculum";
 import { useCompleteLesson, useMyCourseworkProgress } from "@/features/coursework/useCoursework";
 import { lessonDesign, moduleQuiz, moduleQuizKey } from "@/data/lessonDesign";
-import { CURRICULUM, LEGACY_TOPICS } from "@/data/curriculum";
+import { CURRICULUM, LEGACY_TOPICS, findCurriculumModule } from "@/data/curriculum";
+import { useClassSettings } from "@/hooks/useClassSettings";
+import { NO_PROVINCE_NOTE, fillDesign, fillPlaceholders, fillQuiz, needsProvinceNote } from "@/lib/classSettings";
 import { useMyQuizBest } from "@/hooks/useQuizzes";
 import { LessonActivities, LessonObjectives } from "@/components/learn/LessonDesignBlocks";
 import { QuizCard } from "@/components/learn/QuizCard";
@@ -33,9 +35,21 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
   const classId = activeEnrollment?.klass.id;
   const { data: storedLessons = [], isLoading } = useAssignedLessons(classId, { publishedOnly: true });
   const isDefaultCourse = !classId && !compact;
+  const settings = useClassSettings();
+  // Built-in lessons always show the current authored text, with the class's
+  // settings filled in; the stored copy only tracks visibility and progress.
   const lessons = useMemo(
-    () => isDefaultCourse ? getDefaultCourseLessons() : storedLessons,
-    [isDefaultCourse, storedLessons],
+    () => (isDefaultCourse ? getDefaultCourseLessons() : storedLessons).map((lesson) => {
+      const builtIn = lesson.curriculum_key ? findCurriculumModule(lesson.curriculum_key) : undefined;
+      const body = builtIn?.body ?? lesson.body_md;
+      return {
+        ...lesson,
+        title: fillPlaceholders(builtIn?.title ?? lesson.title, settings),
+        body_md: fillPlaceholders(body, settings),
+        provinceNote: needsProvinceNote(body ?? "", settings),
+      };
+    }),
+    [isDefaultCourse, storedLessons, settings],
   );
   const { data: progress = new Map() } = useMyCourseworkProgress(classId);
   const complete = useCompleteLesson();
@@ -198,7 +212,8 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
                               </span>
                             </summary>
                             <div className="mt-3 space-y-3 border-t pt-3">
-                              {(() => { const design = lessonDesign(lesson.curriculum_key); return design ? <LessonObjectives design={design} /> : null; })()}
+                              {(() => { const design = lessonDesign(lesson.curriculum_key); return design ? <LessonObjectives design={fillDesign(design, settings)} /> : null; })()}
+                              {lesson.provinceNote && <p className="text-sm font-medium">{NO_PROVINCE_NOTE}</p>}
                               {lesson.body_md && <LessonMarkdown body={lesson.body_md} />}
                               {lesson.url && (
                                 <a href={lesson.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-sm text-primary underline">
@@ -210,7 +225,7 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
                                 if (!design || compact) return null;
                                 return (
                                   <LessonActivities
-                                    design={design}
+                                    design={fillDesign(design, settings)}
                                     classId={classId}
                                     quizKey={lesson.curriculum_key!}
                                     best={best.get(lesson.curriculum_key!)}
@@ -232,7 +247,7 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
                       })}
                       {!compact && quizTopics.map((qt) => {
                         const topic = LEGACY_TOPICS[qt] ?? qt;
-                        const questions = moduleQuiz(topic);
+                        const questions = fillQuiz(moduleQuiz(topic), settings);
                         if (!questions.length) return null;
                         const key = moduleQuizKey(topic);
                         return <QuizCard key={key} classId={classId} quizKey={key} title={`Module quiz: ${topicTitle(qt)}`} questions={questions} best={best.get(key)} />;

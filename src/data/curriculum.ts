@@ -98,7 +98,8 @@ Take a break. Use self-exclusion and deposit limits — every licensed operator 
 ### Get help (free, confidential, 24/7)
 - **1-800-GAMBLER** (1-800-426-2537) — US National Problem Gambling Helpline; text or chat also available.
 - **ncpgambling.org** — National Council on Problem Gambling: screening tools and state-by-state resources.
-- **ConnexOntario 1-866-531-2600** / **responsiblegambling.org** — Canadian support and the Responsible Gambling Council.
+- **In {province}:** {helpline}.
+- **responsiblegambling.org** — the Responsible Gambling Council's Canada-wide support directory.
 - **gamblersanonymous.org** — peer support meetings, in person and online.
 - **Gam-Anon** — support for family and friends.
 
@@ -152,29 +153,24 @@ Single-game betting is easy to understand and heavily advertised, so most new be
       },
       {
         key: "who-regulates-aglc-igaming-ontario-and-provincia",
-        title: "Who regulates: AGLC, iGaming Ontario and provincial bodies",
+        title: "Who regulates: provincial regulators and market managers",
         minutes: 4,
         kind: "lesson",
         body: `## Who makes the rules
 
-The Criminal Code lets each province **conduct and manage** gambling, so there is no single national regulator.
+The Criminal Code lets each province and territory **conduct and manage** gambling, so there is no single national regulator.
 
-### Alberta
-- **AGLC (Alberta Gaming, Liquor and Cannabis)** is the regulator. It runs background checks on operators and suppliers, and checks that they follow the rules.
-- **AiGC (Alberta iGaming Corporation)** is a Crown corporation created by the *iGaming Alberta Act* (Bill 48, 2025). It manages operator agreements, anti-money-laundering compliance and revenue sharing.
-- **PlayAlberta.ca** was AGLC's own online site, and was the only legal option before the open market.
+### In {province}
+The gambling regulator is **{regulator}**. It decides who may offer betting, checks that operators follow the rules and enforces player protections.
 
-### Ontario
-- **AGCO (Alcohol and Gaming Commission of Ontario)** writes and enforces the Registrar's Standards for Internet Gaming.
-- **iGaming Ontario** manages the private market, which opened on **April 4, 2022**.
-
-### Other provinces
-Most provinces sell betting through a lottery corporation: BCLC (PlayNow), Loto-Québec (Mise-o-jeu), the Atlantic Lottery Corporation (Proline) and the Western Canada Lottery Corporation in the Prairies.
+### Two common set-ups across Canada
+- **One body does both jobs.** In many provinces a lottery corporation sells betting itself: BCLC (PlayNow), Loto-Québec (Mise-o-jeu), the Atlantic Lottery Corporation (Proline) and the Western Canada Lottery Corporation in the Prairies.
+- **A regulator plus a market manager.** Ontario pairs the **AGCO**, which writes and enforces the Registrar's Standards for Internet Gaming, with **iGaming Ontario**, which manages the private market that opened on **April 4, 2022**. Alberta pairs its regulator, **AGLC**, with the **Alberta iGaming Corporation (AiGC)**, a Crown corporation created by the *iGaming Alberta Act* (Bill 48, 2025) to manage operator agreements, anti-money-laundering compliance and revenue sharing.
 
 ### Why two bodies?
 Keeping the regulator (who checks the rules) separate from the market manager (who signs contracts and collects revenue) reduces conflicts of interest. A body that both earns from gambling and polices it has mixed incentives.
 
-**Sources:** abigaming.ca (AiGC General FAQs); alberta.ca, "Alberta's iGaming Strategy"; agco.ca; igamingontario.ca.`,
+**Sources:** agco.ca; igamingontario.ca; abigaming.ca (AiGC General FAQs); alberta.ca, "Alberta's iGaming Strategy".`,
       },
       {
         key: "operator-models-provincial-monopoly-private-lice",
@@ -783,9 +779,9 @@ Research in Canada and elsewhere consistently finds that **young adults (18–24
 A recognised self-check is the **Problem Gambling Severity Index (PGSI)**, nine questions developed in Canada.
 
 ### If you notice these signs
-Talk to someone early. In Alberta, call the **Addiction Helpline at 1-866-332-2322** (24/7, free, confidential, includes gambling) or contact campus counselling. See the Support Resources page.
+Talk to someone early. In {province}, contact **{helpline}**, or contact campus counselling. See the Support Resources page.
 
-**Sources:** Canadian Centre on Substance Use and Addiction (ccsa.ca), Problem Gambling Severity Index; Alberta Health Services, Addiction Helpline listing; Responsible Gambling Council.`,
+**Sources:** Canadian Centre on Substance Use and Addiction (ccsa.ca), Problem Gambling Severity Index; Responsible Gambling Council.`,
       },
       {
         key: "responsible-gambling-tools-what-operators-and-re",
@@ -803,9 +799,10 @@ Talk to someone early. In Alberta, call the **Addiction Helpline at 1-866-332-23
 - **Activity statements:** a full history of deposits, bets and net losses.
 
 ### What regulators require
-- Alberta's open market includes a **centralized self-exclusion system**: one sign-up covers every registered site. Advertising rules prohibit targeting minors and vulnerable people.
-- Every Alberta operator must be independently **RG Check accredited** (a Responsible Gambling Council program).
-- **GameSense** (from BCLC, used by AGLC in Alberta) provides advisors and plain-language information about odds and myths.
+- Rules are set province by province. In {province}, the regulator is **{regulator}**.
+- Some open markets run a **centralized self-exclusion system**: one sign-up covers every registered site. Alberta's open market works this way. Advertising rules prohibit targeting minors and vulnerable people.
+- Some provinces require operators to be independently **RG Check accredited** (a Responsible Gambling Council program), as Alberta does.
+- **GameSense** (created by BCLC and used in several provinces) provides advisors and plain-language information about odds and myths.
 - Ontario's AGCO standards require similar limits and self-exclusion.
 
 ### Using them well
@@ -840,25 +837,25 @@ Watch one game broadcast and count every betting reference: ads, odds on screen,
       },
       {
         key: "support-and-referral-pathways-in-alberta",
-        title: "Support and referral pathways in Alberta",
+        title: "Support and referral pathways",
         minutes: 4,
         kind: "lesson",
-        body: `## Where to go for help in Alberta
+        body: `## Where to go for help in {province}
 
-### 24/7 phone support
-- **Addiction Helpline: 1-866-332-2322**. Free and confidential, 24 hours a day, 7 days a week; covers problem gambling. Staffed by nurses, social workers and psychologists.
-- **Health Link: 811** for general health advice and referrals.
-- **Mental Health Helpline: 1-877-303-2642**.
-- **211 Alberta** connects you with community services, including support for **family members** worried about someone else's gambling.
+### Phone and online support
+- **Your provincial or territorial helpline:** {helpline}. These lines are free and confidential, and cover problem gambling.
+- **Responsible Gambling Council** (responsiblegambling.org) lists free, confidential help for every province and territory.
+- **211** connects you with community services, including support for **family members** worried about someone else's gambling.
+- **9-8-8** is the Canada-wide suicide crisis helpline: call or text, any time.
 - In an emergency, call **911**.
 
 ### Self-help and tools
-- **GameSense** (AGLC): information, myths vs. facts, and advisors.
-- **Self-exclusion**: available through AGLC and, in the open market, a centralized system that covers all registered sites.
+- **Responsible-gambling programs** such as GameSense: information, myths vs. facts, and advisors.
+- **Self-exclusion**: ask {regulator} or a licensed operator how to block yourself from betting.
 - **Gamblers Anonymous** (gamblersanonymous.org) and **Gam-Anon** for peer support.
 
 ### On campus
-Your college's counselling services are free and confidential for students. Your instructor can help you find them.
+Your institution's counselling services are usually free and confidential for students. Your instructor can help you find them.
 
 ### How a referral usually works
 1. Call the helpline or visit counselling.
@@ -869,7 +866,7 @@ You don't need to be "in crisis" to call. Early conversations work best.
 
 See the [Support Resources](/support) page.
 
-**Sources:** Alberta Health Services, Addiction & Mental Health helplines (albertahealthservices.ca); Recovery Alberta (recoveryalberta.ca); abigaming.ca FAQs (211 Alberta).`,
+**Sources:** Responsible Gambling Council, Help for Canadians (responsiblegambling.org); 211.ca; 988.ca.`,
       },
     ],
   },
@@ -1041,30 +1038,31 @@ Not on how much you win. Randomness is loud over a semester of bets. You will be
   },
   {
     key: "alberta-law",
-    title: "Extra: Rules and laws: betting in Alberta",
+    title: "Extra: Rules and laws: betting in your province",
     summary:
-      "Who is allowed to bet in Alberta, how the new iGaming Alberta Act changed the market in 2025–26, the advertising and integrity rules, and the player protections you are legally owed.",
+      "Who is allowed to bet in your province, how a province opens its market to private operators, the advertising and integrity rules, and the player protections you are legally owed.",
     modules: [
       {
         key: "ab-legal-basics",
-        title: "Who can legally bet in Alberta, and on what",
+        title: "Who can legally bet in your province, and on what",
         minutes: 4,
         kind: "lesson",
         body: `## The legal basics
 
-Gambling in Canada is governed by the **Criminal Code**, which makes gambling illegal *unless* a province conducts and manages it. So every legal bet you can place in Alberta exists because the province authorised it.
+Gambling in Canada is governed by the **Criminal Code**, which makes gambling illegal *unless* a province or territory conducts and manages it. So every legal bet you can place in {province} exists because the province authorised it.
 
 ### The age rule
-- You must be **18 or older** to gamble in Alberta — casinos, lottery, retail sportsbooks and online. (Ontario, BC and most other provinces are 19.)
+- The legal age for sports betting in {province} is **{legal_age}**. Across Canada it is 18 or 19, depending on the province or territory.
 - Operators must verify identity and age before you can deposit or bet. Using someone else's account, or letting a minor use yours, breaks the operator's terms and provincial rules.
 
 ### Single-event sports betting
 Until 2021 Canadians could only bet **parlays** on sport — you had to combine multiple games. Federal **Bill C-218** amended the Criminal Code in August 2021 to allow **single-event wagering**. That one change created the modern Canadian sports-betting market: single-game moneylines, spreads, totals, player props and live betting.
 
-### Who runs gambling in Alberta
-- **AGLC** (Alberta Gaming, Liquor and Cannabis) is the regulator and licensing body.
-- **PlayAlberta.ca** was, for years, the *only* legal online sportsbook and casino in the province — run by AGLC itself.
-- Everything else advertising to Albertans was **grey market**: offshore operators, legal to use as a player but not licensed or accountable here.
+### Who runs gambling in {province}
+- The regulator is **{regulator}**.
+- Most provinces have a **provincial site** run by a lottery corporation or the regulator itself. In some provinces it is the *only* legal online sportsbook.
+- Some provinces also license **private operators** in an open market (Ontario since 2022, Alberta since 2026).
+- Everything else advertising to you is **grey market**: offshore operators that are not licensed or accountable in your province.
 
 ### What is *not* legal
 - Betting with an unregistered bookmaker, or acting as one (taking bets from friends for profit).
@@ -1075,12 +1073,12 @@ Until 2021 Canadians could only bet **parlays** on sport — you had to combine 
       },
       {
         key: "ab-igaming-act",
-        title: "What's new: the iGaming Alberta Act and the open market",
+        title: "Case study: how a province opens its market (Alberta, 2026)",
         minutes: 4,
         kind: "lesson",
-        body: `## Alberta's market changed in 2026
+        body: `## How a provincial market opens: Alberta, 2026
 
-This is the newest piece of law in the course, so it is worth knowing precisely.
+Alberta is the most recent Canadian province to open its online market, so it is a useful case study of how the process works.
 
 ### The legislation
 In spring 2025 the Alberta legislature passed **Bill 48, the iGaming Alberta Act**, which also amended the *Gaming, Liquor and Cannabis Act*. It set up the market structure Alberta uses today.
@@ -1091,15 +1089,15 @@ In spring 2025 the Alberta legislature passed **Bill 48, the iGaming Alberta Act
 - A path for **grey-market operators to become legal**, on the condition they register, pay into the provincial share, and meet player-protection standards.
 
 ### Go-live
-Alberta's regulated online market **opened on 13 July 2026** with roughly **50 AGLC-registered operators** offering real-money sports betting and casino games. Alberta became the **second Canadian province** with an open, competitive iGaming market — Ontario was first, in April 2022. PlayAlberta continues to operate alongside the private books.
+Alberta's regulated online market **opened on 13 July 2026** with roughly **50 AGLC-registered operators** offering real-money sports betting and casino games. Alberta became the **second Canadian province** with an open, competitive iGaming market — Ontario was first, in April 2022. The provincial site, PlayAlberta, continues to operate alongside the private books.
 
-### Why it matters to a bettor
+### Why it matters to a bettor in any province
 - **Competition changes prices.** More books means more line shopping, more promos, and slightly better average pricing — which is exactly the market-efficiency argument from Topic 2.
 - **Registration means recourse.** A registered operator has to hold your funds properly, honour settled bets, and give you self-exclusion and limit tools. An offshore book owes you nothing.
-- **Check the register before you deposit.** AGLC publishes the list of registered operators; if a site is not on it, it is not accountable in Alberta.
+- **Check the register before you deposit.** In {province}, ask {regulator} which operators are licensed; if a site is not on the list, it is not accountable in your province.
 
 ### Questions to think about
-1. Alberta captured tax revenue that was previously leaving the province. What does the province owe players in return?
+1. An open market captures tax revenue that was previously leaving the province. What does the province owe players in return?
 2. Open markets increase advertising volume. Who bears that cost?`,
       },
       {
@@ -1120,37 +1118,37 @@ If you play a varsity or junior sport, assume you may **not** bet on that sport 
 ### Advertising rules
 Canadian advertising standards and provincial rules restrict how books may market:
 - No advertising targeted at people under the legal age, and no use of youth-appealing imagery or characters.
-- Ontario banned **athletes and celebrities who appeal to minors** from gambling ads; Alberta's regulated market applies comparable standards through AGLC.
-- **Inducements, bonuses and free-bet offers** cannot be advertised to the general public in Ontario's model — they may only be shown to players who opt in. Expect similar tightening as Alberta's market matures.
+- Ontario banned **athletes and celebrities who appeal to minors** from gambling ads; other regulated markets apply comparable standards through their regulators.
+- **Inducements, bonuses and free-bet offers** cannot be advertised to the general public in Ontario's model — they may only be shown to players who opt in. Expect similar tightening as other provincial markets mature.
 - Ads must carry responsible-gambling messaging and a helpline.
 
 Rules in this space are still moving. Federal proposals to standardise gambling-ad limits nationally have been debated but not passed as of this course.
 
 ### What a registered operator must give you
-Every AGLC-registered site must offer:
+Every site licensed in a regulated Canadian market must offer:
 - **Deposit, loss and time limits** you set yourself.
 - **Self-exclusion** — a binding block on your account for a chosen period.
 - **Reality checks** — session-time reminders.
-- Visible links to help, including Alberta's **GameSense** program and the **Alberta Problem Gambling Helpline: 1-866-332-2322** (24/7, free, confidential).
+- Visible links to help, including a responsible-gambling program and a helpline. In {province}: **{helpline}**.
 
 ### Quick check
-- Legal age in Alberta: **18**.
+- Legal age for sports betting in {province}: **{legal_age}**.
 - Single-event betting legal since: **August 2021** (Bill C-218).
-- Regulated open market live since: **13 July 2026** (iGaming Alberta Act).
-- Regulator: **AGLC**. Market operator: **Alberta iGaming Corporation**.`,
+- Regulator in {province}: **{regulator}**.
+- Help in {province}: **{helpline}**.`,
       },
     ],
   },
 ];
 
 // Course order for the 15-week course-in-a-box. "Getting started" folds into
-// Using the app, and Alberta law folds into the Canadian industry module.
+// Using the app, and provincial law folds into the Canadian industry module.
 // Lesson keys never change, so existing assignments and progress keep working.
 const T = (k: string) => RAW_CURRICULUM.find((t) => t.key === k)!;
 export const CURRICULUM: CurriculumTopic[] = [
   T("responsible-play"),
   { ...T("using-the-app"), title: "2. Using the app", summary: "What this app is, a tour of every screen, placing a bet correctly and keeping a journal your instructor can grade.", modules: [...T("intro").modules, ...T("using-the-app").modules] },
-  { ...T("canadian-industry"), title: "3. The Canadian wagering industry", summary: "Legal single-event wagering in Canada and Alberta, who regulates it, and who profits.", modules: [...T("canadian-industry").modules, ...T("alberta-law").modules] },
+  { ...T("canadian-industry"), title: "3. The Canadian wagering industry", summary: "Legal single-event wagering in Canada and your province, who regulates it, and who profits.", modules: [...T("canadian-industry").modules, ...T("alberta-law").modules] },
   { ...T("how-betting-works"), title: "4. The mathematics of odds" },
   { ...T("strategy"), title: "5. Risk, variance and the house edge" },
   { ...T("data-models"), title: "6. Data, models and market prices" },

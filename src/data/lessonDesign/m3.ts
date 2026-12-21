@@ -1,4 +1,4 @@
-// Module 3: the Canadian wagering industry (including Alberta law).
+// Module 3: the Canadian wagering industry (including provincial law).
 import { q, type LessonDesign } from "./types";
 
 export const M3: Record<string, LessonDesign> = {
@@ -14,12 +14,12 @@ export const M3: Record<string, LessonDesign> = {
     ],
   },
   "who-regulates-aglc-igaming-ontario-and-provincia": {
-    objectives: ["Distinguish a regulator from an operator.", "Identify AGLC and iGaming Ontario's roles."],
-    task: "On the Support page or AGLC's site, find what AGLC stands for and one rule it enforces.",
-    taskAnswer: "Alberta Gaming, Liquor and Cannabis. Examples: age 18 rule, registration of operators, responsible-gambling tools.",
+    objectives: ["Distinguish a regulator from an operator.", "Identify the regulator in your province and iGaming Ontario's role."],
+    task: "Find the gambling regulator for {province} and one rule it enforces.",
+    taskAnswer: "Regulator: {regulator}. Examples: the legal age ({legal_age}), registration of operators, responsible-gambling tools.",
     reflection: "Is it a conflict of interest for a province to both run and regulate gambling? Why?",
     quiz: [
-      q("AGLC is Alberta's:", ["Sports league", "Gaming regulator", "Private sportsbook", "Tax office"], 1, "AGLC regulates gaming in Alberta."),
+      q("In Canada, gambling is regulated by:", ["A single national regulator", "Each province and territory", "Sports leagues", "Private sportsbooks"], 1, "The Criminal Code leaves gambling to each province and territory; there is no single national regulator."),
       q("iGaming Ontario:", ["Regulates hockey", "Conducts and manages Ontario's private online market", "Is a betting app", "Only sells lottery tickets"], 1, "iGO contracts with private operators under AGCO standards."),
       q("A regulator's main job is to:", ["Maximise bets", "Set and enforce rules", "Set odds", "Pay winners"], 1, "Regulators license, audit and enforce standards."),
     ],
@@ -27,7 +27,7 @@ export const M3: Record<string, LessonDesign> = {
   "operator-models-provincial-monopoly-private-lice": {
     objectives: ["Compare monopoly, licensed-private and grey-market models.", "Explain why grey-market sites matter for consumer protection."],
     task: "List two sportsbooks advertised during a game you watch this week and classify each by model.",
-    taskAnswer: "In Alberta, PlayAlberta is the provincial site; registered private sites operate in the open market since July 2026; unregistered offshore sites are grey market.",
+    taskAnswer: "A provincial lottery or regulator site is the monopoly model; registered private sites in an open market (Ontario since 2022, Alberta since July 2026) are licensed private; unregistered offshore sites are grey market.",
     reflection: "Which model best protects players? Which best raises revenue? Can one do both?",
     quiz: [
       q("A 'grey market' site is:", ["Provincially owned", "Operating without a provincial licence", "Run by a league", "Illegal everywhere"], 1, "Grey-market sites serve Canadians without being licensed by the province."),
@@ -58,21 +58,21 @@ export const M3: Record<string, LessonDesign> = {
     ],
   },
   "ab-legal-basics": {
-    objectives: ["State Alberta's legal betting age.", "Identify legal places to bet in Alberta."],
-    task: "Find the legal gambling age and one legal online option in Alberta.",
-    taskAnswer: "Age 18. PlayAlberta.ca or an AGLC-registered operator in the open market.",
+    objectives: ["State the legal betting age in your province.", "Identify legal places to bet in your province."],
+    task: "Find the legal gambling age and one legal online option in {province}.",
+    taskAnswer: "Legal age: {legal_age}. Legal options: the provincial site, or an operator licensed by {regulator}.",
     reflection: "Should the legal age for online sports betting be raised to 19 or 21? Why?",
     quiz: [
-      q("Alberta's legal gambling age is:", ["16", "18", "19", "21"], 1, "Alberta's legal age is 18."),
-      q("The regulator in Alberta is:", ["AGCO", "AGLC", "NCAA", "CRTC"], 1, "AGLC regulates gaming in Alberta."),
+      q("Across Canada, the legal age for sports betting is:", ["16 everywhere", "18 or 19, depending on the province or territory", "21 everywhere", "Set by each sportsbook"], 1, "Each province and territory sets its own legal age: 18 in some, 19 in others."),
+      q("Who decides which sportsbooks are legal where you live?", ["The sportsbooks themselves", "Your provincial or territorial regulator", "The NCAA", "The CRTC"], 1, "Each province and territory authorises and regulates its own operators."),
       q("Single-event betting has been legal in Canada since:", ["2008", "August 2021", "2026", "It is still illegal"], 1, "Bill C-218 came into force in August 2021."),
     ],
   },
   "ab-igaming-act": {
-    objectives: ["Describe what the iGaming Alberta Act created.", "Explain the July 2026 open market launch."],
-    task: "Name the body that operates Alberta's new market and the launch date.",
+    objectives: ["Describe how a province opens its market to private operators.", "Explain what Alberta's 2026 open market launch created."],
+    task: "From the case study, name the body that operates Alberta's open market and the launch date.",
     taskAnswer: "The Alberta iGaming Corporation; the regulated open market launched 13 July 2026.",
-    reflection: "What risks come with many new operators competing for Albertan customers?",
+    reflection: "What risks come with many new operators competing for customers in one province?",
     quiz: [
       q("Alberta's open online market launched in:", ["2021", "July 2026", "2030", "It hasn't launched"], 1, "The regulated market went live 13 July 2026."),
       q("The Alberta iGaming Corporation:", ["Regulates hockey", "Manages the open market", "Is a sportsbook", "Sets odds"], 1, "It conducts and manages the market; AGLC regulates."),

@@ -7,6 +7,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { COURSE_OUTCOMES, COURSE_WEEKS, RUBRICS, RUBRIC_LEVELS, SYLLABUS_WEIGHTS } from "@/data/courseKit";
 import { CURRICULUM, findCurriculumModule } from "@/data/curriculum";
 import { LESSON_DESIGN, moduleQuiz } from "@/data/lessonDesign";
+import { fillDesign, fillPlaceholders } from "@/lib/classSettings";
+
+// Until a class is chosen the kit shows the general wording.
+const fill = (text: string) => fillPlaceholders(text, null);
 
 const L = ["A", "B", "C", "D"];
 const lessonTitle = (k: string) => findCurriculumModule(k)?.title ?? k;
@@ -48,11 +52,11 @@ export default function InstructorKit() {
             <CardContent className="space-y-5 text-sm">
               <section>
                 <h3 className="mb-1 font-semibold">Course description</h3>
-                <p>Students run positions against a classroom sportsbook that uses live market prices, learning how odds are set, how a book earns its margin, how the Canadian and Alberta markets are regulated, and how to evaluate forecasts against the market. Grades reward analysis (forecast accuracy, closing line value, journals, projects), never winnings.</p>
+                <p>Students run positions against a classroom sportsbook that uses live market prices, learning how odds are set, how a book earns its margin, how the Canadian and provincial markets are regulated, and how to evaluate forecasts against the market. Grades reward analysis (forecast accuracy, closing line value, journals, projects), never winnings.</p>
               </section>
               <section>
                 <h3 className="mb-1 font-semibold">Course learning outcomes</h3>
-                <ol className="list-decimal space-y-1 pl-5">{COURSE_OUTCOMES.map((o) => <li key={o.code}><b>{o.code}:</b> {o.text} <span className="text-muted-foreground">(Modules {o.modules.join(", ")})</span></li>)}</ol>
+                <ol className="list-decimal space-y-1 pl-5">{COURSE_OUTCOMES.map((o) => <li key={o.code}><b>{o.code}:</b> {fill(o.text)} <span className="text-muted-foreground">(Modules {o.modules.join(", ")})</span></li>)}</ol>
               </section>
               <section>
                 <h3 className="mb-1 font-semibold">Assessment</h3>
@@ -77,7 +81,7 @@ export default function InstructorKit() {
               </section>
               <section>
                 <h3 className="mb-1 font-semibold">Responsible play statement</h3>
-                <p>All money in this course is simulated. The two "Before you start" lessons must be completed before a student can place a first position. Students who are concerned about their own or a friend's gambling can call the Alberta Addiction Helpline (1-866-332-2322, free, 24/7) or contact campus counselling. No part of the grade depends on winning.</p>
+                <p>All money in this course is simulated. The two "Before you start" lessons must be completed before a student can place a first position. Students who are concerned about their own or a friend's gambling can contact {fill("{helpline}")} or campus counselling. No part of the grade depends on winning.</p>
               </section>
               <section>
                 <h3 className="mb-1 font-semibold">Academic integrity</h3>
@@ -92,7 +96,7 @@ export default function InstructorKit() {
           {COURSE_WEEKS.map((w) => (
             <Card key={w.week} className="break-inside-avoid">
               <CardHeader className="pb-2"><CardTitle className="text-base">Week {w.week}: {w.title}</CardTitle><CardDescription>In-class activity: {w.activity}</CardDescription></CardHeader>
-              <CardContent><ol className="list-decimal space-y-0.5 pl-5 text-sm">{w.slides.map((s) => <li key={s}>{s}</li>)}</ol></CardContent>
+              <CardContent><ol className="list-decimal space-y-0.5 pl-5 text-sm">{w.slides.map((s) => <li key={s}>{fill(s)}</li>)}</ol></CardContent>
             </Card>
           ))}
         </TabsContent>
@@ -104,8 +108,9 @@ export default function InstructorKit() {
               <CardHeader className="pb-2"><CardTitle className="text-base">{t.title}</CardTitle></CardHeader>
               <CardContent className="space-y-4 text-sm">
                 {t.modules.map((m) => {
-                  const d = LESSON_DESIGN[m.key];
-                  if (!d) return null;
+                  const raw = LESSON_DESIGN[m.key];
+                  if (!raw) return null;
+                  const d = fillDesign(raw, null);
                   return (
                     <div key={m.key} className="space-y-1 border-b pb-3 last:border-0">
                       <p className="font-semibold">{m.title}</p>

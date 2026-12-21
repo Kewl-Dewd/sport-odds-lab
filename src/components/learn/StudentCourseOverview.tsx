@@ -4,8 +4,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { COURSE_OUTCOMES, COURSE_WEEKS, RUBRICS, RUBRIC_LEVELS, SYLLABUS_WEIGHTS } from "@/data/courseKit";
 import { findCurriculumModule } from "@/data/curriculum";
+import { useClassSettings } from "@/hooks/useClassSettings";
+import { fillPlaceholders } from "@/lib/classSettings";
 
 export function StudentCourseOverview({ showSchedule = true }: { showSchedule?: boolean }) {
+  const settings = useClassSettings();
   return (
     <div className="space-y-6">
       <Card>
@@ -23,7 +26,7 @@ export function StudentCourseOverview({ showSchedule = true }: { showSchedule?: 
           <div>
             <h3 className="mb-2 font-semibold">What you will learn</h3>
             <ol className="list-decimal space-y-1.5 pl-5">
-              {COURSE_OUTCOMES.map((outcome) => <li key={outcome.code}>{outcome.text}</li>)}
+              {COURSE_OUTCOMES.map((outcome) => <li key={outcome.code}>{fillPlaceholders(outcome.text, settings)}</li>)}
             </ol>
           </div>
         </CardContent>

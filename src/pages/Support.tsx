@@ -1,33 +1,28 @@
 import { ExternalLink, LifeBuoy, Phone } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Jurisdiction } from "@/data/jurisdictions";
+import { useClassSettings } from "@/hooks/useClassSettings";
+import { NO_PROVINCE_NOTE, confirmedJurisdiction } from "@/lib/classSettings";
 
-const resources = [
+interface Resource {
+  name: string;
+  description: string;
+  phone: string;
+  phoneHref?: string;
+  url?: string;
+  urlLabel?: string;
+}
+
+// Canada-wide services, shown to everyone.
+const NATIONAL_RESOURCES: Resource[] = [
   {
-    name: "Alberta Addiction Helpline",
+    name: "211",
     description:
-      "Free, confidential 24/7 support, information and referrals for Albertans concerned about their own or someone else's gambling.",
-    phone: "1-866-332-2322",
-    phoneHref: "tel:+18663322322",
-    url: "https://www.albertahealthservices.ca/findhealth/Service.aspx?id=1008399",
-    urlLabel: "Alberta Health Services",
-  },
-  {
-    name: "GameSense by AGLC",
-    description:
-      "Speak with a GameSense advisor about gambling habits, safer play and Alberta's Self-Exclusion Program. Info Line hours: Tuesday–Wednesday 10 a.m.–5 p.m.; Thursday–Saturday 1–8 p.m.",
-    phone: "1-833-447-7523",
-    phoneHref: "tel:+18334477523",
-    url: "https://gamesenseab.ca/responsible-gambling-support/community-resources",
-    urlLabel: "GameSense Alberta",
-  },
-  {
-    name: "211 Alberta",
-    description:
-      "Information and referrals to community, social, government and health services across Alberta, including local addiction and mental-health support.",
+      "Information and referrals to community, social, government and health services across Canada, including local addiction and mental-health support.",
     phone: "Call 211",
     phoneHref: "tel:211",
-    url: "https://ab.211.ca/",
-    urlLabel: "211 Alberta",
+    url: "https://211.ca/",
+    urlLabel: "211 Canada",
   },
   {
     name: "Responsible Gambling Council",
@@ -48,7 +43,22 @@ const resources = [
   },
 ];
 
+/** The class's province adds its own helpline once that entry is confirmed. */
+function provinceResources(province?: Jurisdiction): Resource[] {
+  if (!province) return [];
+  const [name, number] = province.helpline.split(/,\s*(?=[\d-]+$)/);
+  return [{
+    name,
+    description: `Gambling support for ${province.name}. The regulator is ${province.regulator}; the legal age for sports betting is ${province.legalAge}.`,
+    phone: number ?? province.helpline,
+    phoneHref: number ? `tel:+${number.replace(/\D/g, "")}` : undefined,
+  }];
+}
+
 export default function Support() {
+  const settings = useClassSettings();
+  const province = confirmedJurisdiction(settings);
+  const resources = [...provinceResources(province), ...NATIONAL_RESOURCES];
   return (
     <div className="container max-w-3xl space-y-6 py-8">
       <div>
@@ -56,8 +66,8 @@ export default function Support() {
           <LifeBuoy className="h-6 w-6 text-primary" /> Support Resources
         </h1>
         <p className="text-sm text-muted-foreground">
-          If gambling is affecting you or someone you know, these Alberta and Canada-wide services
-          can help.
+          If gambling is affecting you or someone you know, these {province ? `${province.name} and ` : ""}Canada-wide
+          services can help.{!province && ` ${NO_PROVINCE_NOTE}`}
         </p>
       </div>
       <div className="space-y-3">
@@ -78,7 +88,7 @@ export default function Support() {
                   <span className="font-medium">{resource.phone}</span>
                 )}
               </p>
-              <a
+              {resource.url && <a
                 className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
                 href={resource.url}
                 target="_blank"
@@ -87,7 +97,7 @@ export default function Support() {
                 {resource.urlLabel}
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="sr-only">(opens in a new tab)</span>
-              </a>
+              </a>}
             </CardContent>
           </Card>
         ))}
