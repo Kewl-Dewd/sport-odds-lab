@@ -65,7 +65,7 @@
 - [x] Content fixes: Canadian statistics in Week 1, 4.5% hold, Best Return %, 750-1,000 word report, time estimates.
 - [x] Bet simulator on the Tools page.
 - [ ] Save a class's own weights — waits on Kurt approving the grading-scheme data change.
-- [ ] Weekly check questions — Kurt sends them in a later prompt.
+- [x] Weekly check questions for Weeks 3, 5, 6, 9, 11 and 12, word for word; they count toward the Weekly checks grade part.
 - [x] Items 1 to 21 added word for word (Weeks 1, 3 and 5 to 15); practice set uses "Show answer" buttons.
 - [ ] Further new lessons — Kurt sends them, written in full, in later prompts.
 - [ ] Project hand-in (text or file, with journal CSV) — waits on Kurt approving the hand-in data change.

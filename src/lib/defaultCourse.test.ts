@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LESSON_DESIGN, moduleQuiz, scoreQuiz } from "@/data/lessonDesign";
 import { COURSE_WEEKS } from "@/data/courseKit";
 import { courseModuleNumber, courseTopicForLesson, courseWeekForLesson, formatMinutes, FULL_COURSE_ENTRIES, isCourseLessonVisible, missingCourseEntries } from "./defaultCourse";
-import { WEEKLY_CHECK_SIZE, WEEKLY_CHECK_WEEKS } from "@/data/lessonDesign/weeklyChecks";
+import { WEEKLY_CHECK_SIZE, WEEKLY_CHECK_WEEKS, weeklyCheck } from "@/data/lessonDesign/weeklyChecks";
 
 describe("default 15-week course", () => {
   it("contains exactly 15 weeks and every scheduled lesson exists", () => {
@@ -55,6 +55,25 @@ describe("default 15-week course", () => {
     expect(COURSE_WEEKS.filter((w) => w.weeklyCheck).map((w) => w.week)).toEqual(WEEKLY_CHECK_WEEKS);
     expect(WEEKLY_CHECK_WEEKS).toEqual([3, 5, 6, 9, 11, 12]);
     expect(WEEKLY_CHECK_SIZE).toBe(5);
+  });
+
+  it("fills every weekly check with five marked questions and an explanation", () => {
+    for (const week of WEEKLY_CHECK_WEEKS) {
+      const qs = weeklyCheck(week);
+      expect(qs).toHaveLength(5);
+      for (const qq of qs) {
+        expect(qq.options).toHaveLength(4);
+        expect(qq.answer).not.toBeNull();
+        expect(qq.why.length).toBeGreaterThan(0);
+      }
+    }
+    const marked = (week: number) => weeklyCheck(week).map((qq) => qq.options[qq.answer!]);
+    expect(marked(3)).toEqual(["Parlays only (bets on two or more games)", "Betting on a single game, offered under provincial control", "Each province", "April 2022", "The Alcohol and Gaming Commission of Ontario (AGCO)"]);
+    expect(marked(5)).toEqual(["1.67", "45.5%", "28%", "The sportsbook's built-in fee (the vig)", "25%"]);
+    expect(marked(6)).toEqual(["The total amount of money bet", "About 4.5%", "The Oilers win by 2 or more goals", "4-2", "Team B wins"]);
+    expect(marked(9)).toEqual(["$20", "The one betting $250", "Believing a result is \"due\" because it hasn't happened lately", "1%", "Betting more to win back what you lost"]);
+    expect(marked(11)).toEqual(["-12", "3.0", "Five games is a small sample; check longer numbers too", "The final score of tonight's game", "So you or others can check it and update it later"]);
+    expect(marked(12)).toEqual(["-122", "40%", "A good price, because it pays more than your fair price", "+7 points", "It combines the information and opinions of many bettors and the book's own analysts"]);
   });
 
   it("moves the risk, tools and support lessons to Week 15", () => {

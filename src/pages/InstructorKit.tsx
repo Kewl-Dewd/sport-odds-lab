@@ -9,6 +9,7 @@ import { useMyClasses } from "@/features/classes/useClasses";
 import { gradeWeightsFrom, syllabusWeights } from "@/lib/gradebook";
 import { CURRICULUM, findCurriculumModule } from "@/data/curriculum";
 import { LESSON_DESIGN, moduleQuiz } from "@/data/lessonDesign";
+import { WEEKLY_CHECK_WEEKS, weeklyCheck } from "@/data/lessonDesign/weeklyChecks";
 import { fillDesign, fillPlaceholders } from "@/lib/classSettings";
 
 // Until a class is chosen the kit shows the general wording.
@@ -130,6 +131,19 @@ export default function InstructorKit() {
               </CardContent>
             </Card>
           ))}
+          <Card className="break-inside-avoid">
+            <CardHeader className="pb-2"><CardTitle className="text-base">Weekly checks</CardTitle></CardHeader>
+            <CardContent className="space-y-4 text-sm">
+              {WEEKLY_CHECK_WEEKS.map((week) => (
+                <div key={week} className="space-y-1 border-b pb-3 last:border-0">
+                  <p className="font-semibold">Weekly check: Week {week}</p>
+                  <ol className="list-decimal space-y-0.5 pl-5">
+                    {weeklyCheck(week).map((qq) => <li key={qq.q}>{fill(qq.q)} <b>{qq.answer === null ? "Any answer counts" : `${L[qq.answer]}. ${fill(qq.options[qq.answer])}`}</b> <span className="text-muted-foreground">— {fill(qq.why)}</span></li>)}
+                  </ol>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="rubrics" className="space-y-4">
