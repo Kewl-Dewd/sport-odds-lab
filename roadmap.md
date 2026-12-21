@@ -66,5 +66,8 @@
 - [x] Bet simulator on the Tools page.
 - [ ] Save a class's own weights — waits on Kurt approving the grading-scheme data change.
 - [ ] Weekly check questions — Kurt sends them in a later prompt.
-- [x] Items 1 to 18 added word for word (Weeks 1, 3 and 5 to 13); practice set uses "Show answer" buttons.
+- [x] Items 1 to 21 added word for word (Weeks 1, 3 and 5 to 15); practice set uses "Show answer" buttons.
 - [ ] Further new lessons — Kurt sends them, written in full, in later prompts.
+- [ ] Project hand-in (text or file, with journal CSV) — waits on Kurt approving the hand-in data change.
+- [ ] Journal page Export button (Project 4 tells students to use it) — waits on Kurt allowing an edit to the protected Journal screen.
+- [ ] Class Board money per game and side (Week 6 "Reading the class Book" asks for it) — not built; flagged to Kurt.

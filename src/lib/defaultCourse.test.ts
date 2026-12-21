@@ -73,7 +73,7 @@ describe("default 15-week course", () => {
   });
 });
 
-describe("lessons added to Weeks 1, 3 and 5 to 13", () => {
+describe("lessons added to Weeks 1, 3 and 5 to 15", () => {
   const placed: Record<string, [week: number, module: number, minutes: number]> = {
     "grading-process-over-profit": [1, 1, 10],
     "case-ontario-open-market": [3, 3, 15],
@@ -93,6 +93,9 @@ describe("lessons added to Weeks 1, 3 and 5 to 13", () => {
     "making-your-own-fair-price": [12, 6, 15],
     "lab-your-price-vs-the-board": [12, 6, 30],
     "checking-your-picks-reason-not-result": [13, 6, 15],
+    "ad-teardown-lab": [14, 7, 45],
+    "project-4-journal-portfolio": [15, 7, 120],
+    "course-wrap-up-and-reflection": [15, 7, 15],
   };
 
   it("sit after the week's existing items with the right module tag and time", () => {
@@ -111,6 +114,8 @@ describe("lessons added to Weeks 1, 3 and 5 to 13", () => {
     expect(COURSE_WEEKS[10].lessons.slice(-2)).toEqual(["reading-team-stats", "small-samples-and-streaks"]);
     expect(COURSE_WEEKS[11].lessons.slice(-2)).toEqual(["making-your-own-fair-price", "lab-your-price-vs-the-board"]);
     expect(COURSE_WEEKS[12].lessons.at(-1)).toBe("checking-your-picks-reason-not-result");
+    expect(COURSE_WEEKS[13].lessons.at(-1)).toBe("ad-teardown-lab");
+    expect(COURSE_WEEKS[14].lessons.slice(-2)).toEqual(["project-4-journal-portfolio", "course-wrap-up-and-reflection"]);
     expect(COURSE_WEEKS[8].lessons.slice(-3)).toEqual(["lab-stake-size-going-broke", "chasing-losses-gamblers-fallacy", "limits-revisited-budgets-time"]);
   });
 
@@ -133,6 +138,9 @@ describe("lessons added to Weeks 1, 3 and 5 to 13", () => {
       "making-your-own-fair-price": ["-150", "The board pays more than your fair price, so it looks like a good price to you", "Check what you might be missing, because the market is usually closer to right"],
       "lab-your-price-vs-the-board": ["+150", "You may be overconfident in the teams you like", "Five games is far too few to separate skill from luck"],
       "checking-your-picks-reason-not-result": ["Bad luck", "It rewards a poor decision, so you're tempted to repeat it", "\"Their goal differential is +20 and the other team's starting goalie is injured\""],
+      "ad-teardown-lab": ["$500", "No", "Who might it reach?"],
+      "project-4-journal-portfolio": ["No, only your reasoning and reflection are marked", "Yes, if the reasoning was strong", "Say so honestly in your project"],
+      "course-wrap-up-and-reflection": ["The built-in fee is charged on every bet, and luck evens out across many bets", "Luck rules the short run", "{helpline} or your school's counselling service, at no cost"],
       "small-samples-and-streaks": ["About 19%", "Expecting small samples to look like the long run and reading meaning into chance patterns", "Check longer-term numbers and look for a real reason, like a returning player"],
     };
     for (const [key, expected] of Object.entries(answers)) {
@@ -149,9 +157,16 @@ describe("lessons added to Weeks 1, 3 and 5 to 13", () => {
     expect(scoreQuiz(quiz, [null, null, 1]).correct).toBe(1);
   });
 
+  it("makes Project 4 an assignment marked in the Project 4 gradebook column", () => {
+    const project = FULL_COURSE_ENTRIES.find((e) => e.module.key === "project-4-journal-portfolio")!.module;
+    expect(project.kind).toBe("assignment");
+    expect(project.gradebookItem).toBe("project4");
+    expect(formatMinutes(project.minutes)).toBe("2 hrs");
+  });
+
   it("leaves the module quizzes as they were", () => {
     const added = Object.keys(placed).flatMap((key) => LESSON_DESIGN[key].quiz.map((qq) => qq.q));
-    for (const topic of ["responsible-play", "canadian-industry", "how-betting-works", "strategy", "data-models"]) {
+    for (const topic of ["responsible-play", "canadian-industry", "how-betting-works", "strategy", "data-models", "bias-advertising-support"]) {
       expect(moduleQuiz(topic).some((qq) => added.includes(qq.q)), topic).toBe(false);
     }
   });

@@ -810,5 +810,140 @@ export const ADDED: Record<string, LessonDesign> = {
         "why": "It uses information you can check."
       }
     ]
+  },
+  "ad-teardown-lab": {
+    "objectives": [
+      "Take apart a sportsbook ad using a six-question checklist.",
+      "Explain what a bonus offer really costs.",
+      "Judge whether an ad follows the kind of rules Canadian regulators set."
+    ],
+    "task": "Find three real sportsbook ads. For each, answer the six teardown questions. Submit your teardowns in the reflection box with a description or screenshot of each ad and where you saw it.",
+    "reflection": "Submit your three teardowns. Then answer: which ad was the most persuasive, and which teardown question best explains why?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "A $100 bonus has a 5 times play-through. How much must you bet before you can withdraw?",
+        "options": [
+          "$100",
+          "$105",
+          "$500",
+          "$5"
+        ],
+        "answer": 2,
+        "why": "5 x $100 = $500 in bets."
+      },
+      {
+        "q": "In Ontario, can an offer be called \"risk-free\" if you must place a bet with your own money to get it?",
+        "options": [
+          "Yes, if the bet is small",
+          "No",
+          "Only on TV",
+          "Only during playoffs"
+        ],
+        "answer": 1,
+        "why": "Ontario's rules don't allow \"free\" or \"risk-free\" if you must risk your own money."
+      },
+      {
+        "q": "Which teardown question asks about minors?",
+        "options": [
+          "What is the offer?",
+          "What is in the fine print?",
+          "Who might it reach?",
+          "What feeling does it sell?"
+        ],
+        "answer": 2,
+        "why": "Asking who might see the ad includes people under the legal age."
+      }
+    ]
+  },
+  "project-4-journal-portfolio": {
+    "objectives": [
+      "Choose and review your best- and worst-reasoned bets of the term.",
+      "Explain what you learned about decisions, luck and risk.",
+      "Set goals for how you would decide differently in future."
+    ],
+    "task": "Open Journal and use Export to download your entries. Open My Bets for your totals. Make sure each of your 10 chosen bets has a rationale. If one is missing, say so in your project rather than adding one now.",
+    "reflection": "Before you start, write one sentence predicting what your review will show about your decisions this term.",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "Is your final virtual bankroll part of your mark for this project?",
+        "options": [
+          "Yes, the more profit the better",
+          "No, only your reasoning and reflection are marked",
+          "Only if you finished ahead",
+          "Only if you finished behind"
+        ],
+        "answer": 1,
+        "why": "Profit and loss are never marked."
+      },
+      {
+        "q": "Can a losing bet appear in your five best decisions?",
+        "options": [
+          "Yes, if the reasoning was strong",
+          "No, only winners count",
+          "Only if it was a parlay",
+          "Only if it lost by one goal"
+        ],
+        "answer": 0,
+        "why": "Good decisions can lose."
+      },
+      {
+        "q": "What should you do if one of your chosen bets has no journal entry?",
+        "options": [
+          "Write one now and backdate it",
+          "Say so honestly in your project",
+          "Skip the project",
+          "Choose a different course"
+        ],
+        "answer": 1,
+        "why": "The project values honesty. A missing entry is itself something to reflect on."
+      }
+    ]
+  },
+  "course-wrap-up-and-reflection": {
+    "objectives": [
+      "Read your class book's results and explain them.",
+      "Summarize what the course showed about luck, skill and risk.",
+      "Name where to get help with gambling if you or someone you know needs it."
+    ],
+    "task": "Open the Class Board and write down the class handle and the book's result. Then open the leaderboard. Write two sentences explaining the class's overall result using ideas from this course.",
+    "reflection": "What is the most important thing you learned in this course? How will it change the way you watch sports, see ads or make other decisions involving risk?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "Why is a class sportsbook usually ahead at the end of term?",
+        "options": [
+          "Students pick badly",
+          "The built-in fee is charged on every bet, and luck evens out across many bets",
+          "The app is rigged",
+          "Instructors bet against students"
+        ],
+        "answer": 1,
+        "why": "The fee adds up over hundreds of bets."
+      },
+      {
+        "q": "Which idea best explains why profit wasn't graded?",
+        "options": [
+          "Odds are prices",
+          "Luck rules the short run",
+          "The house edge is built in",
+          "Risk is personal"
+        ],
+        "answer": 1,
+        "why": "Over a short term, profit mostly reflects luck."
+      },
+      {
+        "q": "Where can you get help with a gambling concern?",
+        "options": [
+          "Only from a doctor",
+          "{helpline} or your school's counselling service, at no cost",
+          "Nowhere; you have to handle it alone",
+          "From the sportsbook's bonus team"
+        ],
+        "answer": 1,
+        "why": "Support is free and confidential."
+      }
+    ]
   }
 };

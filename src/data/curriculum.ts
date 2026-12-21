@@ -23,6 +23,8 @@ export interface CurriculumModule {
   kind: CurriculumKind;
   /** Acknowledgment-style completion (used for responsible-play content). */
   requiresAck?: boolean;
+  /** Gradebook column this assignment is marked in. */
+  gradebookItem?: "project1" | "project2" | "project3" | "project4";
   body: string;
 }
 
