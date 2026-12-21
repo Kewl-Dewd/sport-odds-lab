@@ -17,6 +17,7 @@ import { TrendingUp, Wallet, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStudentBook } from "@/hooks/useStudentBook";
 import { money } from "@/lib/money";
+import { useBetRules } from "@/hooks/useBetRules";
 
 interface Props {
   market: Market;
@@ -28,6 +29,8 @@ export function SportsbookTab({ market }: Props) {
   // The same class balance the Dashboard and Portfolio show.
   const book = useStudentBook();
   const cash = book.enrolled ? book.bankroll : portfolio.cash;
+  // Class settings, betting windows and the responsible-play gate.
+  const rules = useBetRules();
   const [stakes, setStakes] = useState<Record<string, string>>({});
 
   const myWagers = useMemo(
@@ -76,6 +79,7 @@ export function SportsbookTab({ market }: Props) {
     const stakeStr = stakes[line.id] ?? "";
     const stake = parseFloat(stakeStr);
     if (!Number.isFinite(stake) || stake <= 0) return;
+    if (rules.blocked(stake, market.metadata?.externalSport ?? market.sport)) return;
     const result = placeSportsbookWager({ marketId: market.id, line, stake, cash });
     if (result.ok) {
       setStakes((prev) => ({ ...prev, [line.id]: "" }));

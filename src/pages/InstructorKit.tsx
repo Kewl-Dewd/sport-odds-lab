@@ -61,7 +61,7 @@ export default function InstructorKit() {
               <section>
                 <h3 className="mb-1 font-semibold">Assessment</h3>
                 <table className="w-full max-w-md"><tbody>{SYLLABUS_WEIGHTS.map((w) => <tr key={w.item} className="border-b last:border-0"><td className="py-1">{w.item}</td><td className="py-1 text-right font-medium">{w.weight}</td></tr>)}</tbody></table>
-                <p className="mt-1 text-xs text-muted-foreground">Quizzes, lessons, journal and forecast accuracy are calculated in the Gradebook; project marks are entered in your LMS.</p>
+                <p className="mt-1 text-xs text-muted-foreground">Quizzes, lessons and journal completion are calculated in the Gradebook; project and participation marks are typed into the Gradebook.</p>
               </section>
               <section>
                 <h3 className="mb-1 font-semibold">Weekly schedule</h3>

@@ -1,5 +1,19 @@
-// Gradebook scoring: turns per-student class metrics into 0–100 component
+// Gradebook scoring: turns per-student class work into 0–100 component
 // scores and a weighted final grade, plus a CSV export for LMS import.
+// The parts and default weights match the course syllabus.
+
+/** Marks the instructor types in: the four projects and participation. */
+export const MANUAL_ITEMS = [
+  { key: "project1", label: "Project 1", title: "Project 1: Partnership map" },
+  { key: "project2", label: "Project 2", title: "Project 2: Price-a-game (midterm)" },
+  { key: "project3", label: "Project 3", title: "Project 3: Model-vs-market report (final)" },
+  { key: "project4", label: "Project 4", title: "Project 4: Journal portfolio" },
+  { key: "participation", label: "Participation", title: "Participation and class book discussions" },
+] as const;
+
+export type ManualKey = (typeof MANUAL_ITEMS)[number]["key"];
+export const MANUAL_KEYS = MANUAL_ITEMS.map((i) => i.key) as ManualKey[];
+export type ManualMarks = Partial<Record<ManualKey, number | null>>;
 
 export interface GradebookInput {
   name: string;
@@ -7,58 +21,52 @@ export interface GradebookInput {
   lessonsDone: number;
   lessonsTotal: number;
   journalPct: number | null; // 0–100
-  brier: number | null; // 0 (perfect) – 1 (worst)
-  avgClvPct: number | null; // e.g. 2.5 means +2.5%
-  forecasts: number;
   /** Average quiz score 0–100 (or completion % in completion-only mode). */
   quizPct?: number | null;
+  /** Instructor-entered marks, each 0–100. */
+  manual?: ManualMarks;
 }
 
-export interface GradeWeights {
-  quizzes: number;
-  lessons: number;
-  journal: number;
-  forecast: number;
-  clv: number;
-}
+export type GradeWeights = Record<"quizzes" | "lessons" | "journal" | ManualKey, number>;
+export type WeightKey = keyof GradeWeights;
 
-export const DEFAULT_WEIGHTS: GradeWeights = { quizzes: 20, lessons: 20, journal: 25, forecast: 25, clv: 10 };
+export const AUTO_KEYS: WeightKey[] = ["quizzes", "lessons", "journal"];
+export const WEIGHT_KEYS: WeightKey[] = [...AUTO_KEYS, ...MANUAL_KEYS];
+
+/** Syllabus weights: quizzes 20, lessons 10, journal 10, projects 10/15/20/10, participation 5. */
+export const DEFAULT_WEIGHTS: GradeWeights = {
+  quizzes: 20, lessons: 10, journal: 10,
+  project1: 10, project2: 15, project3: 20, project4: 10, participation: 5,
+};
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
-/** Brier 0 → 100, coin-flip 0.25 → 50, 0.5 or worse → 0. */
-export function forecastScore(brier: number | null): number | null {
-  if (brier == null) return null;
-  return clamp(100 - brier * 200);
+/** A typed mark as a 0–100 number, or null when the box is empty or not a number. */
+export function parseMark(text: string): number | null {
+  const t = text.trim();
+  if (t === "") return null;
+  const n = Number(t);
+  return Number.isFinite(n) ? clamp(n) : null;
 }
 
-/** CLV 0% → 50, +5% or better → 100, −5% or worse → 0. */
-export function clvScore(clv: number | null): number | null {
-  if (clv == null) return null;
-  return clamp(50 + clv * 10);
-}
-
-export function componentScores(r: GradebookInput) {
+export function componentScores(r: GradebookInput): Record<WeightKey, number | null> {
+  const manual = Object.fromEntries(
+    MANUAL_KEYS.map((k) => [k, r.manual?.[k] == null ? null : clamp(Number(r.manual[k]))]),
+  ) as Record<ManualKey, number | null>;
   return {
     quizzes: r.quizPct == null ? null : clamp(r.quizPct),
     lessons: r.lessonsTotal > 0 ? clamp((r.lessonsDone / r.lessonsTotal) * 100) : null,
     journal: r.journalPct == null ? null : clamp(r.journalPct),
-    forecast: forecastScore(r.brier),
-    clv: clvScore(r.avgClvPct),
+    ...manual,
   };
 }
 
-/** Weighted grade. Missing components count as 0 so skipped work lowers the grade. */
-export function finalGrade(r: GradebookInput, w: GradeWeights): number {
+/** Weighted grade. Missing parts count as 0 so skipped work lowers the grade. */
+export function finalGrade(r: GradebookInput, w: GradeWeights, keys: WeightKey[] = WEIGHT_KEYS): number {
   const s = componentScores(r);
-  const total = w.quizzes + w.lessons + w.journal + w.forecast + w.clv;
+  const total = keys.reduce((t, k) => t + (w[k] || 0), 0);
   if (total <= 0) return 0;
-  const sum =
-    (s.quizzes ?? 0) * w.quizzes +
-    (s.lessons ?? 0) * w.lessons +
-    (s.journal ?? 0) * w.journal +
-    (s.forecast ?? 0) * w.forecast +
-    (s.clv ?? 0) * w.clv;
+  const sum = keys.reduce((t, k) => t + (s[k] ?? 0) * (w[k] || 0), 0);
   return Math.round((sum / total) * 10) / 10;
 }
 
@@ -68,18 +76,19 @@ const esc = (v: unknown) => {
 };
 const fmt = (n: number | null) => (n == null ? "" : String(Math.round(n * 10) / 10));
 
-export function gradebookCsv(rows: GradebookInput[], w: GradeWeights): string {
+export function gradebookCsv(rows: GradebookInput[], w: GradeWeights, keys: WeightKey[] = WEIGHT_KEYS): string {
+  const manual = MANUAL_ITEMS.filter((i) => keys.includes(i.key));
   const header = [
     "Name", "Email", "Quiz score", "Lessons completed", "Lessons assigned", "Lessons score",
-    "Journal score", "Forecasts", "Brier", "Forecast score", "Avg CLV %", "CLV score",
-    `Final grade (Q${w.quizzes}/L${w.lessons}/J${w.journal}/F${w.forecast}/C${w.clv})`,
+    "Journal score", ...manual.map((i) => i.title),
+    `Final grade (${keys.map((k) => `${k} ${w[k] || 0}`).join(" / ")})`,
   ];
   const lines = rows.map((r) => {
     const s = componentScores(r);
     return [
       r.name, r.email, fmt(s.quizzes), r.lessonsDone, r.lessonsTotal, fmt(s.lessons), fmt(s.journal),
-      r.forecasts, r.brier == null ? "" : r.brier.toFixed(3), fmt(s.forecast),
-      fmt(r.avgClvPct), fmt(s.clv), finalGrade(r, w),
+      ...manual.map((i) => fmt(s[i.key])),
+      finalGrade(r, w, keys),
     ].map(esc).join(",");
   });
   return [header.map(esc).join(","), ...lines].join("\n");

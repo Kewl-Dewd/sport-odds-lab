@@ -231,6 +231,8 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
                                     best={best.get(lesson.curriculum_key!)}
                                     savedReflection={progress.get(lesson.id)?.response}
                                     saveDisabled={!classId}
+                                    ackRequired={lesson.requires_ack}
+                                    ackFirst={lesson.requires_ack && !isDone}
                                     onSaveReflection={async (text) => {
                                       if (!classId) return;
                                       await complete.mutateAsync({ lesson_id: lesson.id, class_id: classId, response: text });

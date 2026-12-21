@@ -117,7 +117,7 @@ export default function ForInstructors() {
             </div>
             <Button variant="outline" size="sm" onClick={() => window.print()} className="print:hidden"><Printer className="mr-2 h-4 w-4" />Print course plan</Button>
           </div>
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">Suggested assessment: lessons 40%, bet journal 30%, forecast accuracy 20%, closing line value 10%.</p>
+          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">Suggested assessment: quizzes 20%, lessons 10%, bet journal 10%, four projects 55%, participation 5%.</p>
           <div className="grid gap-3 md:grid-cols-2">
             {plan.weeks.map((week, index) => (
               <Card key={week.title} className="break-inside-avoid">

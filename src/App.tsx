@@ -11,7 +11,6 @@ import { ModeProvider } from "@/context/ModeContext";
 import { ClassProvider } from "@/context/ClassContext";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import Support from "./pages/Support";
-import Calibration from "./pages/Calibration";
 import Tools from "./pages/Tools";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -86,7 +85,7 @@ const App = () => (
                           <Route path="/markets/:id" element={<ProtectedRoute requireMode><RequireAccess><MarketDetail /></RequireAccess></ProtectedRoute>} />
                           <Route path="/portfolio" element={<ProtectedRoute requireMode><RequireAccess><Portfolio /></RequireAccess></ProtectedRoute>} />
                           <Route path="/leaderboard" element={<ProtectedRoute requireMode><RequireAccess><Leaderboard /></RequireAccess></ProtectedRoute>} />
-                          <Route path="/calibration" element={<ProtectedRoute><Calibration /></ProtectedRoute>} />
+                          <Route path="/calibration" element={<Navigate to="/portfolio" replace />} />
                           <Route path="/tools" element={<ProtectedRoute><Tools /></ProtectedRoute>} />
                           <Route path="/support" element={<Support />} />
                           <Route path="/instructors" element={<ForInstructors />} />

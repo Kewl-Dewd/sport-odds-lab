@@ -103,12 +103,12 @@ export const M4_M5: Record<string, LessonDesign> = {
   },
   "expected-value": {
     objectives: ["Explain why most apparent edges disappear.", "Relate market efficiency to EV."],
-    task: "Check your last 5 forecasts on the Calibration page: what was your average CLV?",
-    taskAnswer: "Most students will see CLV near zero or negative — evidence that markets are hard to beat.",
+    task: "Look at your last 5 settled bets in My Bets: how many won, and what is your settled P&L?",
+    taskAnswer: "Most students will be close to break-even or slightly down — evidence that markets are hard to beat once the vig is paid.",
     reflection: "If edges are rare, what is the value of studying betting markets at all?",
     quiz: [
       q("Why do most edges disappear?", ["Books cheat", "Markets incorporate information quickly", "Sports are rigged", "Luck runs out"], 1, "Efficient markets price in public information fast."),
-      q("Positive CLV suggests:", ["You got a better price than closing", "You won", "You lost", "Nothing"], 0, "Beating the close is evidence of skill over time."),
+      q("A market is called efficient when:", ["Prices already reflect public information", "The book never loses", "Every bet wins", "Odds never change"], 0, "In an efficient market the price already includes what is publicly known."),
       q("Books limit winning bettors because:", ["It's illegal to win", "Sharp bettors cost them money", "They like variety", "They are required to"], 1, "Books manage risk by limiting sharp customers."),
     ],
   },

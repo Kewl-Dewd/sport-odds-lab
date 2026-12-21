@@ -40,7 +40,7 @@ export function ClassRoundsTab({ classId, startingBankroll }: { classId: string;
   const [ends, setEnds] = useState(toLocalInput(new Date(Date.now() + 3 * 864e5).toISOString()));
   const [bankroll, setBankroll] = useState(startingBankroll);
   const [isContest, setIsContest] = useState(true);
-  const [scoring, setScoring] = useState<RoundScoring>("brier");
+  const [scoring, setScoring] = useState<RoundScoring>("journal");
   const [maxStake, setMaxStake] = useState("");
   const [maxBets, setMaxBets] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -117,8 +117,6 @@ export function ClassRoundsTab({ classId, startingBankroll }: { classId: string;
             <Select value={scoring} onValueChange={(v) => setScoring(v as RoundScoring)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="brier">{SCORING_LABELS.brier}</SelectItem>
-                <SelectItem value="clv">{SCORING_LABELS.clv}</SelectItem>
                 <SelectItem value="journal">{SCORING_LABELS.journal}</SelectItem>
                 <SelectItem value="profit">{SCORING_LABELS.profit}</SelectItem>
               </SelectContent>

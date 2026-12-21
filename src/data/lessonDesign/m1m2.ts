@@ -55,13 +55,13 @@ export const M1_M2: Record<string, LessonDesign> = {
     ],
   },
   "intro-tour": {
-    objectives: ["Navigate to Markets, My Bets, Journal, Learning and Calibration.", "Explain what each main screen is for."],
+    objectives: ["Navigate to Markets, My Bets, Journal, Learning and Leaderboard.", "Explain what each main screen is for."],
     task: "Visit each screen in the menu once and note one thing you learned on each.",
-    taskAnswer: "Expect a short note for Markets (prices), My Bets (open positions), Journal (reasons), Learning (lessons) and Calibration (forecast accuracy).",
+    taskAnswer: "Expect a short note for Markets (prices), My Bets (open positions), Journal (reasons), Learning (lessons) and Leaderboard (class standings).",
     reflection: "Which screen do you think will be most useful for learning, and why?",
     quiz: [
       q("Where do you see the bets you've already placed?", ["Markets", "My Bets", "Glossary", "Support"], 1, "My Bets lists your open and settled positions."),
-      q("The Calibration page shows:", ["Your profit", "How well your forecasts match actual outcomes", "Upcoming games", "Your instructor's notes"], 1, "Calibration compares your forecast probabilities with how often those picks won."),
+      q("The Leaderboard page shows:", ["Upcoming games", "How each student's bankroll and settled results compare", "Your journal entries", "Your instructor's notes"], 1, "The Leaderboard ranks the class on bankroll and settled results."),
       q("Where do you write why you placed a bet?", ["Journal", "Leaderboard", "Tools", "Dashboard"], 0, "The Journal records your reasoning so it can be graded."),
     ],
   },
@@ -105,8 +105,8 @@ export const M1_M2: Record<string, LessonDesign> = {
     reflection: "Is your current leaderboard rank a good measure of your skill? Explain using the word variance.",
     quiz: [
       q("'At risk' means:", ["Money you've lost", "Stakes tied up in ungraded bets", "Your total profit", "The book's exposure"], 1, "At-risk is the sum of stakes on open bets."),
-      q("The default contest scoring is:", ["Profit", "Forecast accuracy (Brier score)", "Number of wins", "Biggest payout"], 1, "New contest windows score forecast accuracy, lower Brier is better."),
-      q("A lower Brier score means:", ["Worse forecasts", "Better forecasts", "More bets", "More profit"], 1, "Brier measures squared forecast error; lower is better."),
+      q("The default contest scoring is:", ["Profit", "Journal completion", "Number of wins", "Biggest payout"], 1, "New contest windows reward writing a rationale for every bet, not winnings."),
+      q("Settled P&L counts:", ["Every bet you have placed", "Only bets that have a result", "Only winning bets", "Only open bets"], 1, "Open bets are not wins or losses yet, so they are left out of P&L and ROI."),
     ],
   },
   "app-journal": {

@@ -1,25 +1,48 @@
 import { describe, it, expect } from "vitest";
-import { finalGrade, forecastScore, clvScore, DEFAULT_WEIGHTS, gradebookCsv, quizComponent } from "./gradebook";
+import { finalGrade, DEFAULT_WEIGHTS, AUTO_KEYS, gradebookCsv, quizComponent, parseMark } from "./gradebook";
 import { LESSON_DESIGN, moduleQuiz, scoreQuiz } from "@/data/lessonDesign";
 import { CURRICULUM_MODULES, CURRICULUM } from "@/data/curriculum";
-import { COURSE_WEEKS } from "@/data/courseKit";
+import { COURSE_WEEKS, SYLLABUS_WEIGHTS } from "@/data/courseKit";
 import { buildSchedule, COURSE_PLANS } from "@/data/coursePlans";
 import { findCurriculumModule, GATE_LESSON_KEYS } from "@/data/curriculum";
 
-const base = { name: "A", email: "a@x.ca", lessonsDone: 10, lessonsTotal: 10, journalPct: 100, brier: 0, avgClvPct: 5, forecasts: 3, quizPct: 100 };
+const full = { project1: 100, project2: 100, project3: 100, project4: 100, participation: 100 };
+const base = { name: "A", email: "a@x.ca", lessonsDone: 10, lessonsTotal: 10, journalPct: 100, quizPct: 100, manual: full };
 
 describe("gradebook", () => {
-  it("coin-flip Brier scores 50", () => expect(forecastScore(0.25)).toBe(50));
-  it("zero CLV scores 50", () => expect(clvScore(0)).toBe(50));
+  it("default weights match the syllabus and add to 100", () => {
+    expect(Object.values(DEFAULT_WEIGHTS).reduce((t, n) => t + n, 0)).toBe(100);
+    expect(SYLLABUS_WEIGHTS.reduce((t, w) => t + parseInt(w.weight, 10), 0)).toBe(100);
+    expect(SYLLABUS_WEIGHTS.map((w) => parseInt(w.weight, 10))).toEqual(Object.values(DEFAULT_WEIGHTS));
+  });
   it("perfect student gets 100", () => expect(finalGrade(base, DEFAULT_WEIGHTS)).toBe(100));
+  it("projects and participation count at their syllabus weight", () => {
+    // Project 3 is worth 20: a 50 there costs 10 points.
+    expect(finalGrade({ ...base, manual: { ...full, project3: 50 } }, DEFAULT_WEIGHTS)).toBe(90);
+    // Participation is worth 5: left blank costs 5 points.
+    expect(finalGrade({ ...base, manual: { ...full, participation: null } }, DEFAULT_WEIGHTS)).toBe(95);
+  });
   it("missing work counts as zero", () =>
-    expect(finalGrade({ ...base, journalPct: null, brier: null, avgClvPct: null }, DEFAULT_WEIGHTS)).toBe(40));
+    expect(finalGrade({ ...base, journalPct: null }, DEFAULT_WEIGHTS)).toBe(90));
   it("missing quizzes count as zero", () => expect(finalGrade({ ...base, quizPct: null }, DEFAULT_WEIGHTS)).toBe(80));
+  it("can grade on the automatic parts only", () =>
+    expect(finalGrade({ ...base, manual: undefined, journalPct: 50 }, DEFAULT_WEIGHTS, AUTO_KEYS)).toBe(87.5));
+  it("typed marks are kept between 0 and 100; blank is no mark", () => {
+    expect(parseMark("85")).toBe(85);
+    expect(parseMark("140")).toBe(100);
+    expect(parseMark("")).toBeNull();
+    expect(parseMark("abc")).toBeNull();
+  });
   it("scored mode averages best scores, unattempted = 0", () =>
     expect(quizComponent(new Map([["a", 80], ["b", 60]]), ["a", "b", "c"], "scored")).toBeCloseTo(46.67, 1));
   it("completion mode counts any attempt as 100", () =>
     expect(quizComponent(new Map([["a", 20]]), ["a", "b"], "completion")).toBe(50));
   it("csv quotes commas", () => expect(gradebookCsv([{ ...base, name: "Doe, J" }], DEFAULT_WEIGHTS)).toContain('"Doe, J"'));
+  it("csv has a column for each project and participation, and none for forecasts", () => {
+    const header = gradebookCsv([base], DEFAULT_WEIGHTS).split("\n")[0];
+    for (const t of ["Project 1", "Project 2", "Project 3", "Project 4", "Participation"]) expect(header).toContain(t);
+    expect(header).not.toMatch(/Brier|CLV|Forecast/i);
+  });
 });
 
 describe("course plans", () => {

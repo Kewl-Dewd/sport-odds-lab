@@ -502,7 +502,7 @@ A bettor with a genuine 3% edge at even-ish odds will still have losing stretche
 
 ### What to do about it
 - Judge process, not outcome: was the price good, was the stake right, was the reasoning written down?
-- Track **CLV** — it converges far faster than profit.
+- Compare the price you took with the closing price — it tells you more than a short run of results.
 - Never re-size your bets because of a short run in either direction.
 
 **Classroom implication:** a semester is a small sample. The leaderboard winner is often the luckiest competent player, not the best analyst. Your journal is where the real skill shows.`,
@@ -616,13 +616,13 @@ The market's **no-vig probability** is a very strong benchmark: it combines info
 - Check the news before trusting a big edge.
 
 ### Measuring who was right
-- **Brier score:** the average of (forecast − result)². Lower is better. Compute it for your model and for the no-vig market over the same games.
-- **Closing line value:** did the line move toward your number before the game started?
-- **Calibration:** when you say 60%, does it happen about 60% of the time? See your Calibration page.
+- **Win rate against the price:** if you back teams priced at about 50%, do you win more than half?
+- **Price movement:** did the price move toward your number before the game started?
+- **Sample size:** a few games prove nothing. Look for a pattern over many.
 
-If the market's Brier score beats yours over 100+ games, that is a normal and useful finding. It shows how efficient betting markets are.
+If the market does better than your model over 100+ games, that is a normal and useful finding. It shows how efficient betting markets are.
 
-**Sources:** Wikipedia, "Brier score" and "Efficient-market hypothesis" (CC BY-SA).`,
+**Sources:** Wikipedia, "Efficient-market hypothesis" (CC BY-SA).`,
       },
       {
         key: "line-movement",
@@ -661,7 +661,7 @@ If you add enough rules ("home teams on Tuesdays after a loss when it snows…")
 **Defences:** few inputs, decide the rules before testing, and always test on games the model has never seen (out-of-sample).
 
 ### 3. Variance
-Even a correct 55% forecast loses 45% of the time. Losing streaks of 6–8 bets are normal over a season. Results swing much more than skill does, which is why this class scores **forecast accuracy and CLV** rather than profit.
+Even a correct 55% forecast loses 45% of the time. Losing streaks of 6–8 bets are normal over a season. Results swing much more than skill does, which is why this class grades **your reasoning and journal** rather than profit.
 
 ### Other traps
 - **Data leakage:** using information that wasn't available before the game.
@@ -685,13 +685,13 @@ Over at least **two weeks** (or the betting window your instructor sets):
 2. **Forecast** every game you bet in the app using your model's probability. Bet only small, consistent stakes.
 3. **Report** (500–750 words plus one chart):
    - Your model's rules and data sources.
-   - Your Brier score vs. the market no-vig Brier score over the same games.
-   - Your average closing line value (from the Calibration page).
-   - Your calibration chart. Were you overconfident or underconfident?
+   - Your win rate and ROI on settled bets (from My Bets), next to the prices you took.
+   - For three games, the price when you bet and the closing price. Which way did it move?
+   - Were you overconfident or underconfident? Use your journal confidence ratings.
    - Your profit/loss, and why it does or doesn't tell you whether the model is good.
    - One change you would make, and how you would test it without overfitting.
 
-**Grading:** method and honesty (40%), correct use of Brier/CLV/calibration (40%), reflection (20%). A model that loses money but is analysed well can earn full marks.`,
+**Grading:** method and honesty (40%), correct use of win rate, ROI and price comparisons (40%), reflection (20%). A model that loses money but is analysed well can earn full marks.`,
       },
     ],
   },
@@ -740,7 +740,7 @@ Psychologists have documented systematic errors that matter a lot in betting.
 - **Illusion of control:** believing knowledge or rituals affect random outcomes more than they do.
 - **Near-miss effect:** a bet that "almost" won feels like progress and encourages more betting, even though it was simply a loss.
 - **Loss aversion:** losses hurt about twice as much as equal gains feel good (Kahneman and Tversky). This drives chasing.
-- **Overconfidence:** most people's "90% sure" picks win far less than 90% of the time. Your Calibration page measures this directly.
+- **Overconfidence:** most people's "90% sure" picks win far less than 90% of the time. Compare your journal confidence ratings with your results to check this.
 - **Anchoring:** fixating on the first number seen, such as an opening line or a pundit's pick.
 - **Selective memory:** remembering wins clearly and forgetting losses.
 

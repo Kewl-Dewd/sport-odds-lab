@@ -11,13 +11,13 @@ const sections = [
   { title: "Learning outcomes", items: [
     "Convert odds into probabilities and explain the bookmaker's margin (vig/overround).",
     "Explain why the house earns a predictable profit over many bets, and why parlays and props raise the house edge.",
-    "Make and record probability forecasts, and judge them with accuracy measures (Brier score, calibration, closing line value).",
+    "Estimate a game's probability, compare it with the market price, and explain the reasoning in a bet journal.",
     "Describe how sports betting is regulated in Canada and in your province, and how money flows between leagues, broadcasters and operators.",
     "Recognize thinking traps, advertising tactics and warning signs of gambling harm, and know where to get help.",
   ]},
   { title: "Built-in safeguards", items: [
     "Students must finish two responsible-play lessons on real-world risks before they can place a first simulated bet.",
-    "Grades and contests reward forecast accuracy and written analysis, not winnings. Profit scoring is off by default and labelled as a demonstration of variance.",
+    "Grades and contests reward written analysis, not winnings. Profit scoring is off by default and labelled as a demonstration of variance.",
     "Every page carries an educational notice and a link to support resources.",
     "Students sign up with their own account and must be 18 or older. Lessons state the legal gambling age for your province.",
     "Instructors see every bet in their class and can remove students or reset a class at any time.",

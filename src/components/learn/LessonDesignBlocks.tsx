@@ -16,10 +16,13 @@ export function LessonObjectives({ design }: { design: LessonDesign }) {
   );
 }
 
-export function LessonActivities({ design, classId, quizKey, best, savedReflection, onSaveReflection, saveDisabled = false }: {
+export function LessonActivities({ design, classId, quizKey, best, savedReflection, onSaveReflection, saveDisabled = false, ackFirst = false, ackRequired = false }: {
   design: LessonDesign; classId?: string; quizKey: string; best?: number;
   savedReflection?: string | null; onSaveReflection: (text: string) => Promise<void>;
   saveDisabled?: boolean;
+  /** "Acknowledgment required" lessons: only the acknowledge button completes them. */
+  ackFirst?: boolean;
+  ackRequired?: boolean;
 }) {
   const [text, setText] = useState(savedReflection ?? "");
   const [saving, setSaving] = useState(false);
@@ -35,9 +38,10 @@ export function LessonActivities({ design, classId, quizKey, best, savedReflecti
         <p className="text-sm text-muted-foreground">{design.reflection}</p>
         <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Your answer (your instructor can read this)" />
         {saveDisabled && <p className="text-xs text-muted-foreground">Join a class to save your reflection.</p>}
-        <Button size="sm" variant="outline" disabled={saveDisabled || !text.trim() || saving} onClick={async () => {
+        {!saveDisabled && ackFirst && <p className="text-xs text-muted-foreground">Use "I read and acknowledge this" below first. Saving a reflection does not acknowledge this lesson.</p>}
+        <Button size="sm" variant="outline" disabled={saveDisabled || ackFirst || !text.trim() || saving} onClick={async () => {
           setSaving(true);
-          try { await onSaveReflection(text.trim()); toast.success("Reflection saved and lesson marked complete"); }
+          try { await onSaveReflection(text.trim()); toast.success(ackRequired ? "Reflection saved" : "Reflection saved and lesson marked complete"); }
           catch (e) { toast.error(e instanceof Error ? e.message : "Could not save"); }
           finally { setSaving(false); }
         }}>Save reflection</Button>

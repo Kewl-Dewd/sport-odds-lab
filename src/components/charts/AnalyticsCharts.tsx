@@ -134,8 +134,12 @@ export function VolumeChart({ priceHistory }: { priceHistory: PricePoint[] }) {
 export function PortfolioPerformanceChart({ snapshots }: { snapshots: PortfolioSnapshot[]; startingCash: number }) {
   const data = useMemo(() => {
     if (snapshots.length === 0) return [];
+    // A history that runs over several days is labelled by date, not time of day.
+    const multiDay = snapshots[snapshots.length - 1].time - snapshots[0].time > 24 * 60 * 60 * 1000;
+    const label = (ts: string) =>
+      multiDay ? new Date(ts).toLocaleDateString([], { month: "short", day: "numeric" }) : formatTime(ts);
     return snapshots.map((s) => ({
-      time: formatTime(s.timestamp),
+      time: label(s.timestamp),
       total: s.totalValue,
       cash: s.cash,
       holdings: s.holdingsValue,

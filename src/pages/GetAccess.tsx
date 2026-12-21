@@ -14,7 +14,7 @@ const INCLUDED = [
   "Full access to the sportsbook simulator for one year",
   "Forecast, track and journal every position",
   "Join your instructor's class with a join code",
-  "Assigned learning, calibration and responsible-play lessons",
+  "Assigned learning and responsible-play lessons",
 ];
 
 export default function GetAccess() {

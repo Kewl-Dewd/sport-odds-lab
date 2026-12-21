@@ -15,6 +15,7 @@ import { money } from "@/lib/money";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useLearningGate } from "@/hooks/useLearningGate";
+import { useBetRules } from "@/hooks/useBetRules";
 import { setForecastMeta } from "@/lib/forecastStore";
 import { expectedValue, noVigProb } from "@/lib/forecastMath";
 
@@ -37,6 +38,7 @@ export function TradeTicketModal({
   const { isPaywalled } = useAccess();
   const book = useStudentBook();
   const gate = useLearningGate();
+  const rules = useBetRules();
   const [type, setType] = useState<"BUY" | "SELL">(initialType);
   const [amount, setAmount] = useState("");
   const [forecast, setForecast] = useState("");
@@ -110,10 +112,7 @@ export function TradeTicketModal({
       toast.error("Enter your forecast first");
       return;
     }
-    if (type === "BUY" && !gate.cleared) {
-      toast.error("Finish \"Before you start\" in Learning first");
-      return;
-    }
+    if (type === "BUY" && rules.blocked(dollars, market?.metadata?.externalSport ?? market?.sport)) return;
     const result = trade(marketId, outcomeId, qty, type);
     if (result) {
       if (type === "BUY" && forecastProb !== null) {

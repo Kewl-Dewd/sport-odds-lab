@@ -28,7 +28,7 @@ import { db, type ClassRoundRow, type PublishedMarketRow } from "@/features/db";
 import { extractMoneyline, fetchOdds } from "@/lib/oddsApi";
 import { moneylineSnapshot } from "@/lib/liveBoard";
 import { expectedValue, noVigProb } from "@/lib/forecastMath";
-import { useLearningGate } from "@/hooks/useLearningGate";
+import { useBetRules } from "@/hooks/useBetRules";
 import { ANALYSIS_MODES, AnalysisStandings, SCORING_LABELS } from "@/features/classes/AnalysisStandings";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -183,7 +183,7 @@ function PublishedMarketCard({
   const [stake, setStake] = useState("25");
   const [placing, setPlacing] = useState(false);
   const [forecast, setForecast] = useState("");
-  const gate = useLearningGate();
+  const rules = useBetRules();
 
   const loadOdds = async () => {
     setLoading(true);
@@ -210,7 +210,8 @@ function PublishedMarketCard({
     if (!line) return;
     const amount = Number(stake);
     if (!amount || amount <= 0) return toast.error("Enter a stake.");
-    if (!gate.cleared) return toast.error('Finish "Before you start" in Learning first.');
+    // Class settings, betting windows and the responsible-play gate.
+    if (rules.blocked(amount, market.sport_slug || market.sport_name)) return;
     const fc = Number(forecast);
     if (forecast.trim() === "" || !Number.isFinite(fc) || fc < 0 || fc > 100) {
       return toast.error("Enter your forecast (0–100%) first.");

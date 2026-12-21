@@ -42,4 +42,15 @@
 - [x] American odds derived from decimal odds; "Implied" and "Fair (no-vig)" on the market page.
 - [x] Leaderboard ROI and Profit/Bet on settled bets only; Class Rank from the leaderboard; instructor seats not ranked.
 - [x] Book shows student names; ledger Student column filled; space in "Under 5.5 total".
-- [ ] Stop students editing their own bet results, and filter staff from the leaderboard in the database — waits on Kurt approving the two data changes.
+- [ ] Stop students editing their own bet results, and filter staff from the leaderboard in the database — waits on Kurt approving the data changes.
+
+# Introductory level
+
+- [x] Removed the Calibration page, Brier and CLV from menus, student pages, contests, the Gradebook and exports.
+- [x] Journal keeps Confidence 1-5 and rationale; dialog closes with a toast on save.
+- [x] Portfolio charts, stats tabs and Export CSV work from the first saved bet.
+- [x] Responsible-play gate on every bet path, with a market-page banner; instructors and admins exempt.
+- [x] Reflections no longer complete acknowledgment-required lessons.
+- [x] Class settings enforced: journal rationale, max stake, max bets per day, allowed sports, betting windows.
+- [ ] Gradebook Project 1-4 and Participation columns — built, hidden until Kurt approves the marks table.
+- [ ] Forecast box on the bet slip — waits on Kurt choosing keep or remove.

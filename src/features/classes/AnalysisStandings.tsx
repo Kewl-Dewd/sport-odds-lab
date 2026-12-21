@@ -1,5 +1,5 @@
-// Contest standings for analysis scoring modes: forecast accuracy (Brier),
-// closing line value, and journal completion.
+// Contest standings scored on journal completion. Windows created with the
+// retired forecast scoring modes fall back to journal completion too.
 import { useQuery } from "@tanstack/react-query";
 import { Trophy } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,8 +10,8 @@ import type { ClassRoundRow, RoundScoring } from "@/features/db";
 export const ANALYSIS_MODES: RoundScoring[] = ["brier", "clv", "journal"];
 
 export const SCORING_LABELS: Record<RoundScoring, string> = {
-  brier: "Forecast accuracy (Brier score, lower is better)",
-  clv: "Closing line value (average CLV)",
+  brier: "Journal completion",
+  clv: "Journal completion",
   journal: "Journal completion",
   profit: "Profit (for demonstration of variance)",
   roi: "ROI (for demonstration of variance)",
@@ -55,14 +55,14 @@ export function useAnalysisLeaderboard(classId: string | undefined, roundId?: st
 
 /** Rank rows for a mode; students with no scoreable data sort last. */
 export function rankAnalysis(rows: AnalysisRow[], mode: RoundScoring): AnalysisRow[] {
-  const key = (r: AnalysisRow) =>
-    mode === "brier" ? r.brier : mode === "clv" ? r.avg_clv_pct : r.journal_pct;
+  void mode; // every analysis mode now ranks on journal completion
+  const key = (r: AnalysisRow) => r.journal_pct;
   return [...rows].sort((a, b) => {
     const ka = key(a), kb = key(b);
     if (ka == null && kb == null) return 0;
     if (ka == null) return 1;
     if (kb == null) return -1;
-    return mode === "brier" ? ka - kb : kb - ka;
+    return kb - ka;
   });
 }
 
@@ -97,8 +97,6 @@ export function AnalysisStandings({
                   <TableHead>#</TableHead>
                   <TableHead>Student</TableHead>
                   <TableHead>Positions</TableHead>
-                  <TableHead>Brier</TableHead>
-                  <TableHead>Avg CLV</TableHead>
                   <TableHead>Journaled</TableHead>
                 </TableRow>
               </TableHeader>
@@ -108,13 +106,6 @@ export function AnalysisStandings({
                     <TableCell>{i + 1}</TableCell>
                     <TableCell>{nameFor(r.user_id, r.display_name)}</TableCell>
                     <TableCell>{r.positions}</TableCell>
-                    <TableCell className="font-mono">
-                      {r.brier == null ? "—" : r.brier.toFixed(3)}
-                      {r.forecasts > 0 && <span className="text-muted-foreground text-xs"> ({r.forecasts})</span>}
-                    </TableCell>
-                    <TableCell className="font-mono">
-                      {r.avg_clv_pct == null ? "—" : `${r.avg_clv_pct >= 0 ? "+" : ""}${r.avg_clv_pct.toFixed(1)}%`}
-                    </TableCell>
                     <TableCell className="font-mono">{r.journal_pct == null ? "—" : `${r.journal_pct.toFixed(0)}%`}</TableCell>
                   </TableRow>
                 ))}
@@ -122,10 +113,6 @@ export function AnalysisStandings({
             </Table>
           </div>
         )}
-        <p className="mt-3 text-xs text-muted-foreground">
-          Brier score measures how close forecasts were to results (0 is perfect, 0.25 is a coin-flip guess).
-          CLV compares the price you locked to the fair closing price.
-        </p>
       </CardContent>
     </Card>
   );

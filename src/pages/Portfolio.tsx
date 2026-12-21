@@ -14,7 +14,9 @@ import { useMode, marketMatchesMode, MODE_LABELS } from "@/context/ModeContext";
 import { useEducation } from "@/context/EducationContext";
 import { NUDGE_CONTENT } from "@/components/education/LearningNudges";
 import { PortfolioPerformanceChart, HoldingsDistribution } from "@/components/charts/AnalyticsCharts";
-import { buildPortfolioHistory, analyzePositions } from "@/lib/marketAnalytics";
+import { analyticsInputsFromBets, bankrollHistoryFromBets, positionsFromBets, wagersOnly } from "@/lib/betAnalytics";
+import { useActiveClass } from "@/context/ClassContext";
+import { useAuth } from "@/context/AuthContext";
 import {
   calculateStudentStats,
   getSettledTradeOutcomes,
@@ -54,6 +56,13 @@ export default function Portfolio() {
   const { portfolio: rawPortfolio, portfolioStats, realizedPnL, markets: allMarkets, trades: allTrades, classroom, students } = useMarket();
   const { mode } = useMode();
   const book = useStudentBook();
+  const activeClassName = useActiveClass().activeEnrollment?.klass.name ?? "";
+  const { user } = useAuth();
+  const studentName =
+    (user?.user_metadata?.display_name as string | undefined) ||
+    (user?.user_metadata?.name as string | undefined) ||
+    user?.email ||
+    rawPortfolio.displayName;
   const modeMarketIds = useMemo(
     () => new Set(mode ? allMarkets.filter((m) => marketMatchesMode(m, mode)).map((m) => m.id) : allMarkets.map((m) => m.id)),
     [allMarkets, mode],
@@ -76,33 +85,34 @@ export default function Portfolio() {
 
   const userTrades = useMemo(() => trades.filter((t) => t.userId === portfolio.userId), [trades, portfolio.userId]);
 
+  // Charts and stats read the saved bet records, so they show from the
+  // first bet and survive a page reload.
+  const wagers = useMemo(() => wagersOnly(book.bets), [book.bets]);
+  const fromBets = useMemo(
+    () => analyticsInputsFromBets(book.bets, portfolio.userId, book.bankroll),
+    [book.bets, portfolio.userId, book.bankroll],
+  );
   const portfolioHistory = useMemo(
-    () => buildPortfolioHistory(userTrades, classroom.startingBalance),
-    [userTrades, classroom.startingBalance]
+    () => bankrollHistoryFromBets(book.bets, book.startingBankroll),
+    [book.bets, book.startingBankroll],
   );
 
-  const positions = useMemo(
-    () => analyzePositions(portfolio.holdings, markets),
-    [portfolio.holdings, markets]
-  );
+  const positions = useMemo(() => positionsFromBets(book.bets), [book.bets]);
 
   // Student analytics
   const stats: StudentStats | null = useMemo(() => {
-    if (userTrades.length === 0) return null;
-    const tradeCounts = students.map((s) => trades.filter((t) => t.userId === s.userId).length);
-    const avg = tradeCounts.length > 0 ? tradeCounts.reduce((s, c) => s + c, 0) / tradeCounts.length : 0;
-    const std = tradeCounts.length > 1 ? Math.sqrt(tradeCounts.reduce((s, c) => s + (c - avg) ** 2, 0) / tradeCounts.length) : 1;
-    return calculateStudentStats(portfolio, trades, markets, classroom.startingBalance, avg, std);
-  }, [portfolio, trades, markets, classroom.startingBalance, students, userTrades.length]);
+    if (wagers.length === 0) return null;
+    return calculateStudentStats(fromBets.portfolio, fromBets.trades, fromBets.markets, book.startingBankroll);
+  }, [wagers.length, fromBets, book.startingBankroll]);
 
   const settledOutcomes = useMemo(
-    () => getSettledTradeOutcomes(portfolio.userId, trades, markets),
-    [portfolio.userId, trades, markets]
+    () => getSettledTradeOutcomes(portfolio.userId, fromBets.trades, fromBets.markets),
+    [portfolio.userId, fromBets],
   );
 
   const tradeTimings = useMemo(
-    () => analyzeTradeTimings(portfolio.userId, trades),
-    [portfolio.userId, trades]
+    () => analyzeTradeTimings(portfolio.userId, fromBets.trades),
+    [portfolio.userId, fromBets],
   );
 
   const returnPct = classroom.startingBalance > 0
@@ -115,28 +125,46 @@ export default function Portfolio() {
   const handlePrintReport = () => window.print();
 
   const handleExportPersonalCsv = () => {
-    if (!stats) return;
+    if (wagers.length === 0) return;
+    const csv = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = [
       `Sports Market Lab — Personal Performance Report`,
-      `Student,${portfolio.displayName}`,
-      `Class,${classroom.name}`,
+      `Student,${csv(studentName)}`,
+      `Class,${csv(book.enrolled ? activeClassName : classroom.name)}`,
       `Date,${new Date().toLocaleDateString()}`,
       ``,
-      `Total Value,$${totalValue.toFixed(2)}`,
-      `Return,${returnPct >= 0 ? "+" : ""}${returnPct.toFixed(1)}%`,
-      `Cash,$${cash.toFixed(2)}`,
-      `At Risk,$${holdingsValue.toFixed(2)}`,
-      `Realized P&L,$${realizedPnL.toFixed(2)}`,
-      `Unrealized P&L,$${unrealizedPnL.toFixed(2)}`,
+      `Starting Bankroll,${book.startingBankroll.toFixed(2)}`,
+      `Available Cash,${book.bankroll.toFixed(2)}`,
+      `At Risk,${book.atRisk.toFixed(2)}`,
+      `To Win,${book.toWin.toFixed(2)}`,
+      `Settled P&L,${book.netPnl.toFixed(2)}`,
+      `ROI on Settled Bets,${book.settledBets.length ? `${book.roiPct.toFixed(1)}%` : ""}`,
       ``,
-      `Bets,${stats.tradeCount}`,
-      `Games Bet,${stats.marketsTraded}`,
-      `Win Rate,${(stats.winRate * 100).toFixed(0)}%`,
-      `Decision Score,${stats.decisionQuality.compositeScore}/100`,
-      `Risk Score,${stats.riskMetrics.compositeScore}/100`,
+      `Bets,${wagers.length}`,
+      `Open Bets,${book.openBets.length}`,
+      `Games Bet,${new Set(wagers.map((b) => b.market_id)).size}`,
+      `Wins,${book.wins}`,
+      `Losses,${book.losses}`,
+      `Win Rate,${book.wins + book.losses > 0 ? `${book.winRate.toFixed(0)}%` : ""}`,
+      ...(stats
+        ? [
+            `Decision Score,${stats.decisionQuality.compositeScore}/100`,
+            `Risk Score,${stats.riskMetrics.compositeScore}/100`,
+          ]
+        : []),
       ``,
-      `Strengths,"${stats.strengths.join("; ")}"`,
-      `Areas for Improvement,"${stats.weaknesses.join("; ")}"`,
+      `Placed,Game,Pick,Type,Stake,Decimal Odds,American Odds,Status,Returned`,
+      ...wagers.map((b) => [
+        new Date(b.placed_at).toISOString(),
+        csv(b.market_title),
+        csv(b.selection),
+        b.bet_type,
+        Number(b.stake).toFixed(2),
+        storedDecimalOdds(b.odds_decimal)?.toFixed(3) ?? "",
+        americanFromDecimal(storedDecimalOdds(b.odds_decimal)),
+        b.status,
+        book.openBets.includes(b) ? "" : returnedOf(b).toFixed(2),
+      ].join(",")),
     ];
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -162,11 +190,11 @@ export default function Portfolio() {
           </div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Portfolio &amp; Analytics</h1>
           <p className="text-xs md:text-sm text-muted-foreground">
-            Track bankroll velocity, open liability, execution history, and calibration metrics.
+            Track your bankroll, open bets, bet history and results.
           </p>
         </div>
         <div className="flex gap-2 print:hidden">
-          <Button variant="outline" size="sm" onClick={handleExportPersonalCsv} disabled={!stats} className="h-8 text-xs font-mono">
+          <Button variant="outline" size="sm" onClick={handleExportPersonalCsv} disabled={wagers.length === 0} className="h-8 text-xs font-mono">
             <Download className="h-3.5 w-3.5 mr-1.5" />Export CSV
           </Button>
           <Button variant="outline" size="sm" onClick={handlePrintReport} className="h-8 text-xs font-mono">
@@ -329,7 +357,7 @@ export default function Portfolio() {
             <CardTitle className="text-sm font-semibold tracking-tight">Bankroll Trajectory</CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
-            <PortfolioPerformanceChart snapshots={portfolioHistory} startingCash={classroom.startingBalance} />
+            <PortfolioPerformanceChart snapshots={portfolioHistory} startingCash={book.startingBankroll} />
           </CardContent>
         </Card>
         <Card className="border-border/60 bg-card/60 backdrop-blur-sm shadow-subtle-card">
@@ -340,7 +368,7 @@ export default function Portfolio() {
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
-            <HoldingsDistribution positions={positions} cash={cash} />
+            <HoldingsDistribution positions={positions} cash={Math.max(book.bankroll, 0)} />
           </CardContent>
         </Card>
       </div>
@@ -729,8 +757,6 @@ export default function Portfolio() {
                           <th className="py-2.5 font-medium text-right">Odds</th>
                           <th className="py-2.5 font-medium text-right">To win</th>
                           <th className="py-2.5 font-medium text-right">Payout</th>
-                          <th className="py-2.5 font-medium text-right">Forecast</th>
-                          <th className="py-2.5 font-medium text-right">CLV</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/30">
@@ -749,12 +775,6 @@ export default function Portfolio() {
                                 {money(Math.max(0, payout - stake))}
                               </td>
                               <td className="py-3 text-right">{money(payout)}</td>
-                              <td className="py-3 text-right">
-                                {b.forecast_prob == null ? "—" : `${(Number(b.forecast_prob) * 100).toFixed(0)}%`}
-                              </td>
-                              <td className="py-3 text-right">
-                                {b.clv_pct == null ? "pending" : `${Number(b.clv_pct) >= 0 ? "+" : ""}${Number(b.clv_pct).toFixed(1)}%`}
-                              </td>
                             </tr>
                           );
                         })}

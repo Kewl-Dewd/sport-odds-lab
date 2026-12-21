@@ -12,7 +12,33 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { LESSON_DESIGN, moduleQuizKey } from "@/data/lessonDesign";
 import { LEGACY_TOPICS } from "@/data/curriculum";
-import { quizComponent, DEFAULT_WEIGHTS, finalGrade, componentScores, gradebookCsv, type GradeWeights, type GradebookInput } from "@/lib/gradebook";
+import {
+  quizComponent, DEFAULT_WEIGHTS, finalGrade, componentScores, gradebookCsv, parseMark,
+  AUTO_KEYS, WEIGHT_KEYS, MANUAL_ITEMS, type GradeWeights, type GradebookInput, type ManualKey, type ManualMarks, type WeightKey,
+} from "@/lib/gradebook";
+
+type Row = GradebookInput & { userId: string };
+
+// Typed marks (projects, participation) live in their own table.
+const manualTable = () => supabase.from("class_manual_grades" as never) as any;
+
+/** One typed mark, 0–100. Saves when you leave the box. */
+function MarkCell({ value, label, onSave }: { value: number | null | undefined; label: string; onSave: (mark: number | null) => Promise<void> }) {
+  const [text, setText] = useState(value == null ? "" : String(value));
+  useEffect(() => { setText(value == null ? "" : String(value)); }, [value]);
+  return (
+    <Input
+      type="number" min={0} max={100} aria-label={label} placeholder="—" className="h-8 w-20"
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => {
+        const mark = parseMark(text);
+        setText(mark == null ? "" : String(mark));
+        if (mark !== (value ?? null)) void onSave(mark);
+      }}
+    />
+  );
+}
 
 function download(csv: string, name: string) {
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -21,9 +47,9 @@ function download(csv: string, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-const LABELS: Record<keyof GradeWeights, string> = {
-  quizzes: "Quizzes",
-  lessons: "Lessons completed", journal: "Journal completion", forecast: "Forecast accuracy", clv: "Closing line value",
+const LABELS: Record<WeightKey, string> = {
+  quizzes: "Quizzes", lessons: "Lessons completed", journal: "Journal completion",
+  ...(Object.fromEntries(MANUAL_ITEMS.map((i) => [i.key, i.label])) as Record<ManualKey, string>),
 };
 
 export default function Gradebook() {
@@ -64,26 +90,54 @@ export default function Gradebook() {
     },
   });
 
-  const rows: GradebookInput[] = useMemo(() => {
+  // Marks the instructor types in for projects and participation.
+  const { data: manual } = useQuery({
+    queryKey: ["gradebook-manual", classId],
+    enabled: !!classId,
+    queryFn: async () => {
+      const { data, error } = await manualTable().select("user_id, item_key, score").eq("class_id", classId!);
+      if (error) return { ready: false, marks: new Map<string, ManualMarks>() };
+      const marks = new Map<string, ManualMarks>();
+      for (const r of (data ?? []) as { user_id: string; item_key: ManualKey; score: number }[]) {
+        marks.set(r.user_id, { ...(marks.get(r.user_id) ?? {}), [r.item_key]: Number(r.score) });
+      }
+      return { ready: true, marks };
+    },
+  });
+  const manualReady = manual?.ready === true;
+  const keys: WeightKey[] = manualReady ? WEIGHT_KEYS : AUTO_KEYS;
+
+  const rows: Row[] = useMemo(() => {
     if (!metrics) return [];
     return roster.map((m) => {
       const s: any = metrics.stats.get(m.user_id);
       return {
+        userId: m.user_id,
+        manual: manual?.marks.get(m.user_id),
         name: m.profile?.display_name || m.profile?.email || "Student",
         email: m.profile?.email ?? "",
         lessonsDone: metrics.done.get(m.user_id) ?? 0,
         lessonsTotal: metrics.total,
         journalPct: s?.journal_pct == null ? null : Number(s.journal_pct),
-        brier: s?.brier == null ? null : Number(s.brier),
-        avgClvPct: s?.avg_clv_pct == null ? null : Number(s.avg_clv_pct),
-        forecasts: Number(s?.forecasts ?? 0),
         quizPct: quizComponent(metrics.bestByUser.get(m.user_id) ?? new Map(), metrics.quizKeys, metrics.mode),
       };
     }).sort((a, b) => a.name.localeCompare(b.name));
-  }, [roster, metrics]);
+  }, [roster, metrics, manual]);
 
-  const total = w.quizzes + w.lessons + w.journal + w.forecast + w.clv;
+  const total = keys.reduce((t, k) => t + (w[k] || 0), 0);
   const qc = useQueryClient();
+  const saveMark = async (userId: string, item: ManualKey, mark: number | null) => {
+    const { data: auth } = await supabase.auth.getUser();
+    const { error } = mark == null
+      ? await manualTable().delete().eq("class_id", classId!).eq("user_id", userId).eq("item_key", item)
+      : await manualTable().upsert(
+          { class_id: classId!, user_id: userId, item_key: item, score: mark, updated_by: auth.user?.id ?? null },
+          { onConflict: "class_id,user_id,item_key" },
+        );
+    if (error) toast.error(`Mark not saved: ${error.message}`);
+    else toast.success("Mark saved");
+    qc.invalidateQueries({ queryKey: ["gradebook-manual", classId] });
+  };
   const setMode = async (mode: "scored" | "completion") => {
     const { error } = await supabase.from("classes").update({ quiz_grading: mode } as never).eq("id", classId!);
     if (error) return toast.error(error.message);
@@ -101,7 +155,7 @@ export default function Gradebook() {
 
       <Card>
         <CardHeader><CardTitle className="text-base">Class and weights</CardTitle>
-          <CardDescription>Missing work counts as zero. Weights don't have to add to 100 — they're scaled. Forecast accuracy: a coin-flip forecaster scores 50. Closing line value: 0% scores 50, +5% scores 100.</CardDescription></CardHeader>
+          <CardDescription>Missing work counts as zero. Weights don't have to add to 100 — they're scaled.{manualReady ? " Type project and participation marks (0–100) in the table; each saves when you leave the box." : ""}</CardDescription></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-6">
           <div className="sm:col-span-6 grid gap-4 sm:grid-cols-2 sm:max-w-xl">
           <div>
@@ -122,7 +176,7 @@ export default function Gradebook() {
             </Select>
           </div>
           </div>
-          {(Object.keys(LABELS) as (keyof GradeWeights)[]).map((k) => (
+          {keys.map((k) => (
             <div key={k}>
               <Label>{LABELS[k]} (%)</Label>
               <Input type="number" min={0} max={100} value={w[k]} onChange={(e) => setW({ ...w, [k]: Math.max(0, Number(e.target.value) || 0) })} />
@@ -130,7 +184,7 @@ export default function Gradebook() {
           ))}
           <div className="flex items-end">
             <Button className="w-full" disabled={!rows.length || total <= 0}
-              onClick={() => download(gradebookCsv(rows, w), `${(klass?.name ?? "class").replace(/\W+/g, "_")}_gradebook.csv`)}>
+              onClick={() => download(gradebookCsv(rows, w, keys), `${(klass?.name ?? "class").replace(/\W+/g, "_")}_gradebook.csv`)}>
               <Download className="h-4 w-4 mr-2" /> Download file
             </Button>
           </div>
@@ -141,11 +195,11 @@ export default function Gradebook() {
         <CardContent className="p-0 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground border-b">
-              <tr>{["Student", "Quizzes", "Lessons", "Journal", "Forecast", "CLV", "Grade"].map((h) => <th key={h} className="p-3 font-medium">{h}</th>)}</tr>
+              <tr>{["Student", "Quizzes", "Lessons", "Journal", ...(manualReady ? MANUAL_ITEMS.map((i) => i.label) : []), "Grade"].map((h) => <th key={h} className="p-3 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody>
-              {isLoading && <tr><td className="p-3" colSpan={7}>Loading…</td></tr>}
-              {!isLoading && rows.length === 0 && <tr><td className="p-3 text-muted-foreground" colSpan={7}>No students in this class yet.</td></tr>}
+              {isLoading && <tr><td className="p-3" colSpan={keys.length + 2}>Loading…</td></tr>}
+              {!isLoading && rows.length === 0 && <tr><td className="p-3 text-muted-foreground" colSpan={keys.length + 2}>No students in this class yet.</td></tr>}
               {rows.map((r) => {
                 const s = componentScores(r);
                 const f = (n: number | null) => (n == null ? "—" : Math.round(n));
@@ -155,9 +209,12 @@ export default function Gradebook() {
                     <td className="p-3">{f(s.quizzes)}</td>
                     <td className="p-3">{r.lessonsDone}/{r.lessonsTotal}</td>
                     <td className="p-3">{f(s.journal)}</td>
-                    <td className="p-3">{f(s.forecast)}</td>
-                    <td className="p-3">{f(s.clv)}</td>
-                    <td className="p-3 font-semibold">{finalGrade(r, w)}</td>
+                    {manualReady && MANUAL_ITEMS.map((i) => (
+                      <td key={i.key} className="p-3">
+                        <MarkCell value={r.manual?.[i.key]} label={`${i.label} mark for ${r.name}`} onSave={(mark) => saveMark(r.userId, i.key, mark)} />
+                      </td>
+                    ))}
+                    <td className="p-3 font-semibold">{finalGrade(r, w, keys)}</td>
                   </tr>
                 );
               })}

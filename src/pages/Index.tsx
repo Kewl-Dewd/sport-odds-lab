@@ -37,14 +37,14 @@ const coursePrinciples = [
     number: "02",
     icon: LineChart,
     title: "Follow the price, not the hype.",
-    text: "Opening and closing lines turn every position into a lesson about price, timing, closing line value, and the cost of the vig.",
+    text: "Opening and closing lines turn every position into a lesson about price, timing, and the cost of the vig.",
     note: "Real odds, locked prices",
   },
   {
     number: "03",
     icon: BarChart3,
     title: "Grade the thinking.",
-    text: "Brier scores, calibration, journal completion, and reflections reward sound reasoning—not a lucky weekend of winners.",
+    text: "Quizzes, journal completion, projects and reflections reward sound reasoning—not a lucky weekend of winners.",
     note: "Evidence over profit",
   },
 ];
@@ -66,7 +66,7 @@ const workflow = [
     number: "03",
     label: "Look closer",
     title: "Debrief what happened.",
-    text: "Explore calibration, closing line value, book hold, and variance together. Export grades and reflections when the module is complete.",
+    text: "Explore book hold, the house edge and variance together. Export grades and reflections when the module is complete.",
   },
 ];
 

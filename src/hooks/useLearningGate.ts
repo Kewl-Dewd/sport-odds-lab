@@ -1,19 +1,22 @@
-// First-position gate: students must acknowledge the "Before you start"
-// lessons assigned to their class before placing a position.
+// Responsible-play gate: students must acknowledge the two Week 1 risk
+// lessons assigned to their class before placing a first bet.
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
-import { useActiveMembership } from "@/features/classes/useClasses";
+import { useActiveClass } from "@/context/ClassContext";
 import { GATE_LESSON_KEYS } from "@/data/curriculum";
 
 export function useLearningGate() {
-  const { user, isInstructor } = useAuth();
-  const { data: membership } = useActiveMembership();
-  const classId = membership?.klass.id;
+  const { user, isInstructorAccount, isPlatformAdminAccount } = useAuth();
+  const { activeEnrollment, isLoading: classLoading } = useActiveClass();
+  const classId = activeEnrollment?.klass.id;
+  // Instructors and admins using Student view may bet without acknowledging.
+  const exempt =
+    isInstructorAccount || isPlatformAdminAccount || activeEnrollment?.klass.owner_id === user?.id;
 
   const q = useQuery({
     queryKey: ["coursework", "progress", "gate", classId, user?.id],
-    enabled: !!user && !!classId && !isInstructor,
+    enabled: !!user && !!classId,
     queryFn: async () => {
       const { data: lessons, error } = await supabase
         .from("class_lessons")
@@ -34,7 +37,17 @@ export function useLearningGate() {
     },
   });
 
-  // Instructors and students outside a class are not gated.
-  const cleared = isInstructor || !classId ? true : q.data === true;
-  return { cleared, loading: !!classId && !isInstructor && q.isLoading };
+  // Students outside a class have nothing to acknowledge.
+  const acknowledged = !classId ? true : q.data === true;
+  const loading = classLoading || (!!classId && q.isLoading);
+  return {
+    /** Both lessons acknowledged (always true outside a class). */
+    acknowledged,
+    exempt: !!exempt,
+    /** May place a bet as far as this gate is concerned. */
+    cleared: acknowledged || !!exempt,
+    loading: loading && !exempt,
+    /** Show the market-page banner: in a class, loaded, and not yet acknowledged. */
+    showBanner: !!classId && !classLoading && !q.isLoading && !acknowledged,
+  };
 }

@@ -26,6 +26,7 @@ import { MarketNewsFeed, BreakingNewsBanner } from "@/components/student/MarketN
 import { buildPriceHistory, calculateMarketAnalytics } from "@/lib/marketAnalytics";
 import { cn } from "@/lib/utils";
 import { toAmerican } from "@/lib/oddsFormat";
+import { ResponsiblePlayBanner } from "@/components/markets/ResponsiblePlayBanner";
 
 type OutcomeSort = "price-desc" | "price-asc" | "name" | "change";
 
@@ -164,6 +165,8 @@ export default function MarketDetail() {
       </div>
 
       {statusMessage()}
+
+      {market.status === "open" && <ResponsiblePlayBanner />}
 
       {ethicsSettings.enabled && ethicsSettings.studentsAwareOfManipulation && market.status === "open" && (
         <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-3 text-xs font-mono text-center text-amber-600 dark:text-amber-400">

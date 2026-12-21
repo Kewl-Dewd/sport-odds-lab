@@ -66,7 +66,7 @@ export function StudentCourseOverview({ showSchedule = true }: { showSchedule?: 
           <CardTitle className="flex items-center gap-2 text-lg">
             <ClipboardCheck className="h-5 w-5 text-primary" /> Assessment
           </CardTitle>
-          <CardDescription>Your grade measures the quality of your analysis and forecasting process.</CardDescription>
+          <CardDescription>Your grade measures the quality of your analysis and reasoning, not your winnings.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">

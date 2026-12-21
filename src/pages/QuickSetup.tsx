@@ -52,12 +52,13 @@ export default function QuickSetup() {
       if (unscheduled.length) {
         await assign.mutateAsync({ classId: klass.id, modules: unscheduled, dueAt: null, startSortOrder: order });
       }
-      const contestStart = length === "weekend" ? startDate : new Date(end.getTime() - 14 * 864e5);
+      // The contest window is also the betting window, so it covers the whole plan.
+      const contestStart = startDate;
       await supabase.from("class_rounds").insert({
-        class_id: klass.id, name: length === "weekend" ? "Weekend contest" : "Final contest",
-        kind: length === "weekend" ? "weekend" : "semester", description: "Scored on forecast accuracy, not winnings.",
+        class_id: klass.id, name: length === "weekend" ? "Weekend contest" : "Term contest",
+        kind: length === "weekend" ? "weekend" : "semester", description: "Scored on journal completion, not winnings.",
         starts_at: contestStart.toISOString(), ends_at: end.toISOString(), starting_bankroll: 1000,
-        is_contest: true, scoring: "brier",
+        is_contest: true, scoring: "journal",
       } as never);
       toast.success(`${klass.name} is ready. Share join code ${klass.join_code}.`);
       nav(`/instructor/classes/${klass.id}`);
@@ -106,7 +107,7 @@ export default function QuickSetup() {
       </Card>
 
       <Card><CardHeader><CardTitle className="text-base">Due-date schedule</CardTitle>
-        <CardDescription>{schedule.length} lessons receive due dates · the full 15-week course remains available · the two risk lessons must be finished before a first bet · contest scored on forecast accuracy · $1,000 simulated bankroll</CardDescription></CardHeader>
+        <CardDescription>{schedule.length} lessons receive due dates · the full 15-week course remains available · the two risk lessons must be finished before a first bet · contest scored on journal completion · $1,000 simulated bankroll</CardDescription></CardHeader>
         <CardContent>
           <ol className="text-sm space-y-1 list-decimal pl-5 max-h-64 overflow-y-auto">
             {schedule.map((l) => <li key={l.module.key}>{l.module.title} <span className="text-muted-foreground">— due {l.dueAt.toLocaleDateString()}</span></li>)}
