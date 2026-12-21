@@ -675,5 +675,140 @@ export const ADDED: Record<string, LessonDesign> = {
         "why": "Look past the streak to bigger samples and real causes."
       }
     ]
+  },
+  "making-your-own-fair-price": {
+    "objectives": [
+      "Turn team stats into your own estimate of a team's chance to win.",
+      "Convert your estimate into fair American odds.",
+      "Compare your fair price with the board and explain what a difference means."
+    ],
+    "task": "Pick one game on the Markets board. Use the team stats table you made in Week 11. Follow Steps 1 to 5 and write your estimate, your fair odds and the board's odds in your journal before deciding whether to bet.",
+    "reflection": "Walk through your Try it game. What was your estimate, and how far was it from the board? What do you think explains the difference?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "You think a team has a 60% chance to win. What are fair American odds?",
+        "options": [
+          "+150",
+          "-150",
+          "-160",
+          "+60"
+        ],
+        "answer": 1,
+        "why": "-(60 / 40) x 100 = -150."
+      },
+      {
+        "q": "Your fair price for a team is -150. The board offers -120. What does that mean by your estimate?",
+        "options": [
+          "The board pays more than your fair price, so it looks like a good price to you",
+          "The board pays less than your fair price",
+          "The team will win",
+          "The sportsbook made a mistake"
+        ],
+        "answer": 0,
+        "why": "-120 risks less to win $100 than -150, so it pays more than your fair price."
+      },
+      {
+        "q": "Your estimate differs from the board's fair chance by 8 points. What should you do first?",
+        "options": [
+          "Bet the maximum",
+          "Check what you might be missing, because the market is usually closer to right",
+          "Assume the board is wrong",
+          "Ignore your estimate"
+        ],
+        "answer": 1,
+        "why": "A big gap is a reason to look again, not proof of a bargain."
+      }
+    ]
+  },
+  "lab-your-price-vs-the-board": {
+    "objectives": [
+      "Build a spreadsheet that turns your estimates into fair odds.",
+      "Compare your estimates with the board's fair chances for five games.",
+      "Describe where and why you disagree with the market."
+    ],
+    "task": "Complete the sheet for five upcoming games on the Markets board. Paste the table into the reflection box. If you place any bets, add a journal rationale for each one.",
+    "reflection": "Paste your five-game table. Where did you disagree most with the market, and why? Which of your gaps do you now think was a mistake?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "In the sheet, C2 is 0.40. What does the formula in D2 show?",
+        "options": [
+          "-150",
+          "+150",
+          "+40",
+          "-67"
+        ],
+        "answer": 1,
+        "why": "For an underdog, (1 - 0.40) / 0.40 x 100 = +150."
+      },
+      {
+        "q": "Most of your gaps are positive for the teams you picked. What might that suggest?",
+        "options": [
+          "You have found a winning system",
+          "You may be overconfident in the teams you like",
+          "The board is wrong on every game",
+          "Nothing"
+        ],
+        "answer": 1,
+        "why": "Rating your own picks higher than the market again and again is a sign of overconfidence."
+      },
+      {
+        "q": "Why shouldn't you judge your estimates by the results of these five games?",
+        "options": [
+          "Results don't matter in sport",
+          "Five games is far too few to separate skill from luck",
+          "The app doesn't show results",
+          "The board changes"
+        ],
+        "answer": 1,
+        "why": "Small samples are mostly noise."
+      }
+    ]
+  },
+  "checking-your-picks-reason-not-result": {
+    "objectives": [
+      "Sort your bets into good or poor decisions, separate from wins and losses.",
+      "Use four questions to review a journal entry.",
+      "Name one habit to change based on your review."
+    ],
+    "task": "Open your Journal. Pick three settled bets: if you can, one win, one loss and one you're unsure about. Score each with the four questions and place it in one of the four boxes. Write your scores in the reflection.",
+    "reflection": "Share your three scored bets. Which box did each land in? What one habit will you change for the rest of the term?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "A student made a carefully researched bet that lost. Which box is it?",
+        "options": [
+          "Deserved success",
+          "Bad luck",
+          "Dumb luck",
+          "Deserved loss"
+        ],
+        "answer": 1,
+        "why": "Good decision, lost result: bad luck."
+      },
+      {
+        "q": "Why is \"dumb luck\" the most dangerous box?",
+        "options": [
+          "It loses the most money",
+          "It rewards a poor decision, so you're tempted to repeat it",
+          "It only happens with parlays",
+          "Sportsbooks ban it"
+        ],
+        "answer": 1,
+        "why": "Winning with a poor process teaches the wrong lesson."
+      },
+      {
+        "q": "Which journal entry gives the strongest reason?",
+        "options": [
+          "\"They always win on Saturdays\"",
+          "\"I've got a good feeling\"",
+          "\"Their goal differential is +20 and the other team's starting goalie is injured\"",
+          "\"My friend said so\""
+        ],
+        "answer": 2,
+        "why": "It uses information you can check."
+      }
+    ]
   }
 };

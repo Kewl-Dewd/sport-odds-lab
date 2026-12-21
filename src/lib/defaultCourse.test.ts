@@ -73,7 +73,7 @@ describe("default 15-week course", () => {
   });
 });
 
-describe("lessons added to Weeks 1, 3 and 5 to 11", () => {
+describe("lessons added to Weeks 1, 3 and 5 to 13", () => {
   const placed: Record<string, [week: number, module: number, minutes: number]> = {
     "grading-process-over-profit": [1, 1, 10],
     "case-ontario-open-market": [3, 3, 15],
@@ -90,6 +90,9 @@ describe("lessons added to Weeks 1, 3 and 5 to 11", () => {
     "case-leicester-city-5000-to-1": [10, 5, 15],
     "reading-team-stats": [11, 6, 15],
     "small-samples-and-streaks": [11, 6, 10],
+    "making-your-own-fair-price": [12, 6, 15],
+    "lab-your-price-vs-the-board": [12, 6, 30],
+    "checking-your-picks-reason-not-result": [13, 6, 15],
   };
 
   it("sit after the week's existing items with the right module tag and time", () => {
@@ -106,6 +109,8 @@ describe("lessons added to Weeks 1, 3 and 5 to 11", () => {
     expect(COURSE_WEEKS[7].lessons.slice(-2)).toEqual(["midterm-review-odds-vig-ev", "practice-set-answer-key"]);
     expect(COURSE_WEEKS[9].lessons.at(-1)).toBe("case-leicester-city-5000-to-1");
     expect(COURSE_WEEKS[10].lessons.slice(-2)).toEqual(["reading-team-stats", "small-samples-and-streaks"]);
+    expect(COURSE_WEEKS[11].lessons.slice(-2)).toEqual(["making-your-own-fair-price", "lab-your-price-vs-the-board"]);
+    expect(COURSE_WEEKS[12].lessons.at(-1)).toBe("checking-your-picks-reason-not-result");
     expect(COURSE_WEEKS[8].lessons.slice(-3)).toEqual(["lab-stake-size-going-broke", "chasing-losses-gamblers-fallacy", "limits-revisited-budgets-time"]);
   });
 
@@ -125,6 +130,9 @@ describe("lessons added to Weeks 1, 3 and 5 to 11", () => {
       "limits-revisited-budgets-time": ["4", "$50", "People with a personal or family history of gambling problems"],
       "case-leicester-city-5000-to-1": ["About 0.02%", "A very unlikely event happened; one result alone can't prove the price was wrong", "Bettors tend to pay too much for long shots, so long-shot bets lose more over time"],
       "reading-team-stats": ["+20", "A team can win close games by luck, but goal differential shows how much better it really plays", "Its away record suggests it struggles on the road"],
+      "making-your-own-fair-price": ["-150", "The board pays more than your fair price, so it looks like a good price to you", "Check what you might be missing, because the market is usually closer to right"],
+      "lab-your-price-vs-the-board": ["+150", "You may be overconfident in the teams you like", "Five games is far too few to separate skill from luck"],
+      "checking-your-picks-reason-not-result": ["Bad luck", "It rewards a poor decision, so you're tempted to repeat it", "\"Their goal differential is +20 and the other team's starting goalie is injured\""],
       "small-samples-and-streaks": ["About 19%", "Expecting small samples to look like the long run and reading meaning into chance patterns", "Check longer-term numbers and look for a real reason, like a returning player"],
     };
     for (const [key, expected] of Object.entries(answers)) {
