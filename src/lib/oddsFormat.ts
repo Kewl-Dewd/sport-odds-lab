@@ -19,6 +19,18 @@ export function toAmerican(prob: number): string {
   return `+${v}`;
 }
 
+/**
+ * Decimal odds -> American odds string, rounded to whole numbers.
+ * Decimal is the stored value; American is always derived from it:
+ * 2.00 or longer -> +(decimal − 1) × 100, shorter -> −100 ÷ (decimal − 1).
+ */
+export function americanFromDecimal(decimal: number | null | undefined): string {
+  const d = Number(decimal);
+  if (!Number.isFinite(d) || d <= 1) return "—";
+  if (d >= 2) return `+${Math.round((d - 1) * 100)}`;
+  return `-${Math.round(100 / (d - 1))}`;
+}
+
 /** Probability (0-1) -> decimal odds, e.g. 1.91 */
 export function toDecimal(prob: number): string {
   return (1 / clampProb(prob)).toFixed(2);

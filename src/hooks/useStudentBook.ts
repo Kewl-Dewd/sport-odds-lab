@@ -9,10 +9,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useActiveClass } from "@/context/ClassContext";
 import { db, unwrap, type BetRow } from "@/features/db";
+import {
+  OPEN_BET_STATUSES, balanceFromBets, computeBalance, isOpenStatus, type Balance,
+} from "@/lib/balances";
 
 /** A bet is only settled once a real result has been recorded. */
-export const OPEN_STATUSES = new Set(["open", "executed"]);
-export const isOpenBet = (status: string) => OPEN_STATUSES.has(status);
+export const OPEN_STATUSES = OPEN_BET_STATUSES;
+export const isOpenBet = isOpenStatus;
 
 export interface StudentBook {
   startingBankroll: number;
@@ -20,6 +23,8 @@ export interface StudentBook {
   staked: number;
   atRisk: number;
   toWin: number;
+  /** What open bets return if they all win, stakes included. */
+  potentialPayout: number;
   returned: number;
   netPnl: number;
   roiPct: number;
@@ -59,39 +64,29 @@ export function useStudentBook(): StudentBook {
     const bets = query.data ?? [];
     const openBets = bets.filter((b) => isOpenBet(b.status));
     const settledBets = bets.filter((b) => !isOpenBet(b.status));
-
-    const staked = bets.reduce((s, b) => s + Number(b.stake ?? 0), 0);
-    const atRisk = openBets.reduce((s, b) => s + Number(b.stake ?? 0), 0);
-    const toWin = openBets.reduce(
-      (s, b) => s + Math.max(0, Number(b.potential_payout ?? b.stake ?? 0) - Number(b.stake ?? 0)),
-      0,
-    );
-    const returned = settledBets.reduce((s, b) => s + Number(b.payout ?? 0), 0);
-    const bankroll = startingBankroll - staked + returned;
-    // P&L only counts graded bets — money still riding on an open bet is
-    // neither a win nor a loss yet.
-    const settledStake = settledBets.reduce((s, b) => s + Number(b.stake ?? 0), 0);
-    const netPnl = returned - settledStake;
-    const wins = settledBets.filter((b) => b.status === "won").length;
-    const losses = settledBets.filter((b) => b.status === "lost").length;
+    // Every figure below comes from the one shared balance calculation.
+    const balance = balanceFromBets(bets, startingBankroll);
     const pushes = settledBets.filter((b) => b.status === "push" || b.status === "void").length;
 
     return {
       startingBankroll,
-      bankroll,
-      staked,
-      atRisk,
-      toWin,
-      returned,
-      netPnl,
-      roiPct: startingBankroll > 0 ? (netPnl / startingBankroll) * 100 : 0,
+      bankroll: balance.availableCash,
+      staked: balance.openStakes + balance.settledStake,
+      atRisk: balance.openStakes,
+      toWin: balance.toWin,
+      potentialPayout: balance.potentialPayout,
+      returned: balance.settledReturned,
+      // P&L only counts graded bets — money still riding on an open bet is
+      // neither a win nor a loss yet.
+      netPnl: balance.settledPnl,
+      roiPct: balance.roiPct ?? 0,
       openBets,
       settledBets,
       bets,
-      wins,
-      losses,
+      wins: balance.wins,
+      losses: balance.losses,
       pushes,
-      winRate: wins + losses > 0 ? (wins / (wins + losses)) * 100 : 0,
+      winRate: balance.winRatePct ?? 0,
       isLoading: query.isLoading || classLoading,
       classId,
       enrolled: !!classId,
@@ -116,19 +111,69 @@ export interface StandingRow {
   roi_pct: number;
 }
 
-/** Class standings, computed server-side from the same bet records. */
-export function useClassStandings(classIdOverride?: string | null) {
+/** A standings row plus the shared balance figures derived from it. */
+export interface StandingEntry extends StandingRow {
+  balance: Balance;
+}
+
+/** Staff seats (the instructor's own preview seat, TAs) are not ranked. */
+const STAFF_ROLES = new Set(["instructor", "ta"]);
+
+/**
+ * Per-student totals for a class, computed server-side from the same bet
+ * records, then run through the shared balance calculation. `students` is
+ * the ranked list (no instructors); `all` also holds staff seats.
+ */
+export function useClassBalances(classIdOverride?: string | null) {
   const { activeEnrollment } = useActiveClass();
   const classId = classIdOverride ?? activeEnrollment?.klass.id ?? null;
 
   return useQuery({
     queryKey: ["class-standings", classId],
     enabled: !!classId,
-    queryFn: async (): Promise<StandingRow[]> => {
-      const { data, error } = await db.rpc("class_leaderboard", { _class_id: classId });
-      if (error) throw new Error(error.message);
-      const rows = (data ?? []) as StandingRow[];
-      return [...rows].sort((a, b) => Number(b.bankroll) - Number(a.bankroll));
+    queryFn: async (): Promise<{ all: StandingEntry[]; students: StandingEntry[] }> => {
+      const [board, members, klass] = await Promise.all([
+        db.rpc("class_leaderboard", { _class_id: classId }),
+        db.from("class_members").select("user_id, member_role").eq("class_id", classId),
+        db.from("classes").select("owner_id").eq("id", classId).maybeSingle(),
+      ]);
+      if (board.error) throw new Error(board.error.message);
+      const staff = new Set<string>();
+      for (const m of (members.data ?? []) as { user_id: string; member_role: string }[]) {
+        if (STAFF_ROLES.has(m.member_role)) staff.add(m.user_id);
+      }
+      const ownerId = (klass.data as { owner_id?: string } | null)?.owner_id;
+      if (ownerId) staff.add(ownerId);
+
+      const all = ((board.data ?? []) as StandingRow[]).map((r): StandingEntry => {
+        const balance = computeBalance({
+          startingBankroll: Number(r.starting_bankroll),
+          openStake: Number(r.open_stake),
+          openPotentialPayout: Number(r.open_stake) + Number(r.open_liability),
+          settledStake: Number(r.settled_stake),
+          settledReturned: Number(r.returned),
+          betCount: Number(r.bet_count),
+          settledCount: Number(r.settled_count),
+          wins: Number(r.wins),
+        });
+        return {
+          ...r,
+          bankroll: balance.availableCash,
+          net_pnl: balance.settledPnl,
+          roi_pct: balance.roiPct ?? 0,
+          balance,
+        };
+      });
+      all.sort((a, b) => b.bankroll - a.bankroll);
+      return { all, students: all.filter((r) => !staff.has(r.user_id)) };
     },
   });
+}
+
+const NO_STANDINGS: StandingEntry[] = [];
+
+/** The ranked student leaderboard: instructors and staff seats are left out. */
+export function useClassStandings(classIdOverride?: string | null) {
+  const query = useClassBalances(classIdOverride);
+  return { ...query, data: query.data?.students ?? NO_STANDINGS };
 }

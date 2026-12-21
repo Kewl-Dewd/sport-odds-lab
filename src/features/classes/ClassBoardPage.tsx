@@ -16,6 +16,8 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/context/AuthContext";
+import { useActiveClass } from "@/context/ClassContext";
+import { money } from "@/lib/money";
 import { useActiveMembership } from "@/features/classes/useClasses";
 import {
   buildStandings, isRoundOpen, useEnterRound, usePublishedMarkets, useRoundBets,
@@ -32,7 +34,12 @@ import { useQueryClient } from "@tanstack/react-query";
 
 export default function ClassBoardPage() {
   const { user } = useAuth();
-  const { data: membership, isLoading } = useActiveMembership();
+  const { data: newest, isLoading: membershipLoading } = useActiveMembership();
+  // Use the class picked in the class switcher — the same one the Dashboard,
+  // Leaderboard and Portfolio read — so every screen shows one class's book.
+  const { activeEnrollment, isLoading: classLoading } = useActiveClass();
+  const membership = activeEnrollment ?? newest;
+  const isLoading = membershipLoading || classLoading;
   const classId = membership?.klass.id;
   const { data: rounds = [] } = useRounds(classId);
   const { data: markets = [] } = usePublishedMarkets(classId, true);
@@ -122,7 +129,7 @@ export default function ClassBoardPage() {
               )}
               {myEntry && (
                 <Badge variant="outline">
-                  Round bankroll: ${Number(myEntry.bankroll).toFixed(2)}
+                  Round bankroll: {money(Number(myEntry.bankroll))}
                 </Badge>
               )}
             </>
@@ -244,10 +251,13 @@ function PublishedMarketCard({
       if (entryId && bankroll !== null) {
         await db.from("round_entries").update({ bankroll: bankroll - amount }).eq("id", entryId);
       }
-      toast.success(`Bet placed: ${pick} for $${amount.toFixed(2)}`);
+      toast.success(`Bet placed: ${pick} for ${money(amount)}`);
       setPick(null);
       setForecast("");
       qc.invalidateQueries({ queryKey: ["bets"] });
+      for (const key of ["book-summary", "class-standings", "student-book"]) {
+        qc.invalidateQueries({ queryKey: [key] });
+      }
       qc.invalidateQueries({ queryKey: ["round-entries"] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not place bet");
@@ -385,7 +395,7 @@ function ContestStandings({ round }: { round: ClassRoundRow }) {
                   <TableCell>{s.userId === user?.id ? "You" : `Student ${s.userId.slice(0, 6)}`}</TableCell>
                   <TableCell>{s.bets}</TableCell>
                   <TableCell className={s.profit >= 0 ? "text-success" : "text-destructive"}>
-                    ${s.profit.toFixed(2)}
+                    {money(s.profit)}
                   </TableCell>
                   <TableCell>{(s.roi * 100).toFixed(1)}%</TableCell>
                 </TableRow>

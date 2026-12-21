@@ -33,3 +33,13 @@
 - [ ] Remove the "SPM2020" example text on the join/create class screens — waits on permission to edit the protected class screens.
 - [ ] Syllabus and course kit print with the chosen class's settings — after class settings exist.
 - [ ] Turn on each province's details once Kurt confirms its row.
+
+# Bet data and money math
+
+- [x] One shared balance calculation on Dashboard, market page, Portfolio, Leaderboard, Class Board, Student progress and Book.
+- [x] Hourly settlement job (final scores, nightly sweep, void after 7 days) and instructor "Settle or void" on the Book ledger.
+- [x] Old prediction-market bets converted to sportsbook bets at decimal odds.
+- [x] American odds derived from decimal odds; "Implied" and "Fair (no-vig)" on the market page.
+- [x] Leaderboard ROI and Profit/Bet on settled bets only; Class Rank from the leaderboard; instructor seats not ranked.
+- [x] Book shows student names; ledger Student column filled; space in "Under 5.5 total".
+- [ ] Stop students editing their own bet results, and filter staff from the leaderboard in the database — waits on Kurt approving the two data changes.

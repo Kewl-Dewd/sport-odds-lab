@@ -9,11 +9,14 @@ import {
   decimalToAmerican,
   decimalToImpliedProb,
   formatAmerican,
+  noVigForLine,
   type SportsbookLine,
 } from "@/lib/sportsbookEngine";
 import type { Market } from "@/lib/tradingEngine";
 import { TrendingUp, Wallet, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useStudentBook } from "@/hooks/useStudentBook";
+import { money } from "@/lib/money";
 
 interface Props {
   market: Market;
@@ -22,6 +25,9 @@ interface Props {
 export function SportsbookTab({ market }: Props) {
   const { portfolio, placeSportsbookWager, getMyWagers } = useMarket();
   const surface = market.sportsbook;
+  // The same class balance the Dashboard and Portfolio show.
+  const book = useStudentBook();
+  const cash = book.enrolled ? book.bankroll : portfolio.cash;
   const [stakes, setStakes] = useState<Record<string, string>>({});
 
   const myWagers = useMemo(
@@ -70,7 +76,7 @@ export function SportsbookTab({ market }: Props) {
     const stakeStr = stakes[line.id] ?? "";
     const stake = parseFloat(stakeStr);
     if (!Number.isFinite(stake) || stake <= 0) return;
-    const result = placeSportsbookWager({ marketId: market.id, line, stake });
+    const result = placeSportsbookWager({ marketId: market.id, line, stake, cash });
     if (result.ok) {
       setStakes((prev) => ({ ...prev, [line.id]: "" }));
     }
@@ -94,7 +100,7 @@ export function SportsbookTab({ market }: Props) {
         <div className="flex items-center gap-1.5 text-xs font-mono">
           <Wallet className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="text-muted-foreground">Cash Balance:</span>
-          <span className="font-bold text-foreground">${portfolio.cash.toFixed(2)}</span>
+          <span className="font-bold text-foreground">{book.isLoading ? "—" : money(cash)}</span>
         </div>
       </div>
 
@@ -120,7 +126,8 @@ export function SportsbookTab({ market }: Props) {
               const profit = payout - (validStake ? stake : 0);
               const american = decimalToAmerican(line.decimalOdds);
               const impliedPct = decimalToImpliedProb(line.decimalOdds) * 100;
-              const overStake = validStake && stake > portfolio.cash;
+              const fair = noVigForLine(line, surface.lines);
+              const overStake = validStake && stake > cash;
               return (
                 <div
                   key={line.id}
@@ -136,7 +143,8 @@ export function SportsbookTab({ market }: Props) {
                         ({line.decimalOdds.toFixed(2)})
                       </span>
                       <span className="text-xs text-muted-foreground font-mono">
-                        · {impliedPct.toFixed(1)}% fair chance
+                        · Implied {impliedPct.toFixed(1)}%
+                        {fair !== null && ` · Fair (no-vig) ${(fair * 100).toFixed(1)}%`}
                       </span>
                     </div>
                   </div>
@@ -163,11 +171,11 @@ export function SportsbookTab({ market }: Props) {
                       <div className="text-xs font-mono space-y-0.5 min-w-[100px]">
                         <div>
                           <span className="text-muted-foreground">Return: </span>
-                          <span className="font-bold text-foreground">${payout.toFixed(2)}</span>
+                          <span className="font-bold text-foreground">{money(payout)}</span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Profit: </span>
-                          <span className="font-bold text-emerald-500 dark:text-emerald-400">+${profit.toFixed(2)}</span>
+                          <span className="font-bold text-emerald-500 dark:text-emerald-400">+{money(profit)}</span>
                         </div>
                       </div>
                       <Button
@@ -214,9 +222,9 @@ export function SportsbookTab({ market }: Props) {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-foreground">${w.stake.toFixed(2)}</p>
+                    <p className="font-bold text-foreground">{money(w.stake)}</p>
                     <p className="text-[11px] text-emerald-500 dark:text-emerald-400">
-                      To win ${(w.stake * w.decimalOdds - w.stake).toFixed(2)}
+                      To win {money(w.stake * w.decimalOdds - w.stake)}
                     </p>
                   </div>
                 </div>
@@ -243,7 +251,7 @@ export function SportsbookTab({ market }: Props) {
                     <div>
                       <p className="font-semibold text-foreground font-sans text-sm">{w.label}</p>
                       <p className="text-[11px] text-muted-foreground">
-                        ${w.stake.toFixed(2)} @ {w.decimalOdds.toFixed(2)}
+                        {money(w.stake)} @ {w.decimalOdds.toFixed(2)}
                       </p>
                     </div>
                     <div className="text-right">
@@ -261,7 +269,7 @@ export function SportsbookTab({ market }: Props) {
                           profit > 0 ? "text-emerald-500" : profit < 0 ? "text-rose-500" : "text-muted-foreground",
                         )}
                       >
-                        {profit >= 0 ? "+" : ""}${profit.toFixed(2)}
+                        {profit >= 0 ? "+" : ""}{money(profit)}
                       </p>
                     </div>
                   </div>

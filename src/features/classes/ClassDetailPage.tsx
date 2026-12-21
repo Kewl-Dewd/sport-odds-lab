@@ -24,7 +24,8 @@ import {
   useClass, useRegenerateJoinCode, useRemoveMember, useResetClassBets, useSetJoinCode,
   useRoster, useUpdateClass, type RosterEntry,
 } from "@/features/classes/useClasses";
-import type { BetRow, BetJournalRow } from "@/features/db";
+import { db, type BetRow, type BetJournalRow } from "@/features/db";
+import { useQuery } from "@tanstack/react-query";
 import { useClassBets, useClassJournal, computeStudentStats } from "@/features/journal/useJournal";
 import { buildBetsCsv, buildStudentSummaryCsv, downloadCsv } from "@/features/exports";
 import { ClassMarketsTab } from "@/features/classes/ClassMarketsTab";
@@ -41,6 +42,22 @@ export default function ClassDetailPage() {
   const { data: roster = [] } = useRoster(id);
   const { data: bets = [] } = useClassBets(id);
   const { data: journal = new Map() } = useClassJournal(id);
+  // Bettors who are not on the student roster (the instructor's own seat, a
+  // student who has since left) still need a name on the Book.
+  const offRosterIds = [...new Set(bets.map((b) => b.user_id))]
+    .filter((uid) => !roster.some((m) => m.user_id === uid))
+    .sort();
+  const { data: offRosterProfiles = [] } = useQuery({
+    queryKey: ["bettor-names", id, offRosterIds.join(",")],
+    enabled: offRosterIds.length > 0,
+    queryFn: async () => {
+      const { data } = await db
+        .from("profiles")
+        .select("user_id, display_name, email")
+        .in("user_id", offRosterIds);
+      return (data ?? []) as { user_id: string; display_name: string | null; email: string | null }[];
+    },
+  });
 
   if (isLoading) {
     return <div className="container py-8 text-sm text-muted-foreground">Loading class…</div>;
@@ -56,9 +73,16 @@ export default function ClassDetailPage() {
     );
   }
 
-  const nameByUserId = new Map(
-    roster.map((m) => [m.user_id, m.profile?.display_name ?? m.profile?.email ?? m.user_id]),
-  );
+  const nameByUserId = new Map<string, string>([
+    ...offRosterProfiles.map((p): [string, string] => [
+      p.user_id,
+      p.display_name || p.email?.split("@")[0] || "Student",
+    ]),
+    ...roster.map((m): [string, string] => [
+      m.user_id,
+      m.profile?.display_name || m.profile?.email || "Student",
+    ]),
+  ]);
 
   const exportBets = () => {
     downloadCsv(

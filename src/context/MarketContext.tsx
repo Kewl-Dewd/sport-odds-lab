@@ -929,6 +929,8 @@ interface MarketContextValue {
     marketId: string;
     line: SportsbookLine;
     stake: number;
+    /** Real class balance to check the stake against. */
+    cash?: number;
   }) => { ok: boolean; error?: string; wager?: SportsbookWager };
   getWagersForMarket: (marketId: string) => SportsbookWager[];
   getMyWagers: () => SportsbookWager[];
@@ -2685,19 +2687,21 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       : m));
   }, []);
 
-  const placeSportsbookWager = useCallback((input: { marketId: string; line: SportsbookLine; stake: number }) => {
+  const placeSportsbookWager = useCallback((input: { marketId: string; line: SportsbookLine; stake: number; cash?: number }) => {
     const validation = validateWager({
       userId: portfolio.userId,
       marketId: input.marketId,
       line: input.line,
       stake: input.stake,
-      cash: portfolio.cash,
+      // The caller passes the real class balance; the in-memory cash is only a fallback.
+      cash: input.cash ?? portfolio.cash,
       maxStake: undefined,
     });
     if (!validation.ok) {
       toast.error(validation.error ?? "Invalid wager");
       return { ok: false, error: validation.error };
     }
+    const wagerMarket = markets.find((m) => m.id === input.marketId);
     const wager: SportsbookWager = {
       id: `sw-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       userId: portfolio.userId,
@@ -2710,6 +2714,11 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       side: input.line.side,
       point: input.line.point,
       placedAt: new Date().toISOString(),
+      // Saved with the bet so the settlement job can find the final score.
+      externalEventId: wagerMarket?.metadata?.externalEventId,
+      eventStartsAt: wagerMarket?.startTime ?? undefined,
+      homeTeam: wagerMarket?.metadata?.teamNames?.[0],
+      awayTeam: wagerMarket?.metadata?.teamNames?.[1],
       status: "open",
     };
     setSportsbookWagers((prev) => [wager, ...prev]);
@@ -2719,7 +2728,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     toast.success(`Wager placed: $${wager.stake.toFixed(2)} @ ${wager.decimalOdds.toFixed(2)}`);
     logAction("Place wager", `${wager.label} $${wager.stake.toFixed(2)}`);
     return { ok: true, wager };
-  }, [portfolio.userId, portfolio.cash, logAction]);
+  }, [portfolio.userId, portfolio.cash, markets, logAction]);
 
   const getWagersForMarket = useCallback((marketId: string) =>
     sportsbookWagers.filter((w) => w.marketId === marketId), [sportsbookWagers]);

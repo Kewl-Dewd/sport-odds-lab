@@ -9,6 +9,7 @@ import {
 import type { BetRow, BetJournalRow } from "@/features/db";
 import { computeStudentStats } from "@/features/journal/useJournal";
 import type { RosterEntry } from "@/features/classes/useClasses";
+import { balanceFromBets } from "@/lib/balances";
 import { useClassLessons, useClassCourseworkProgress } from "@/features/coursework/useCoursework";
 
 interface Props {
@@ -42,13 +43,16 @@ export function ClassProgressTab({ classId, roster, bets, journal }: Props) {
     return roster.map((m) => {
       const myBets = betsByUser.get(m.user_id) ?? [];
       const stats = computeStudentStats(myBets, journal);
+      // Same balance calculation the student sees on their dashboard.
+      const balance = balanceFromBets(myBets, Number(m.bankroll));
       const done = doneByUser.get(m.user_id) ?? new Set<string>();
       const lessonsDone = lessons.filter((l) => done.has(l.id)).length;
       return {
         userId: m.user_id,
         name: m.profile?.display_name ?? m.profile?.email ?? m.user_id.slice(0, 8),
         email: m.profile?.email ?? "",
-        bankroll: Number(m.bankroll),
+        bankroll: balance.availableCash,
+        staked: balance.openStakes + balance.settledStake,
         lessonsDone,
         lessonPct: lessons.length > 0 ? lessonsDone / lessons.length : null,
         done,
@@ -163,7 +167,7 @@ export function ClassProgressTab({ classId, roster, bets, journal }: Props) {
                         ? `${Math.round((r.stats.wins / r.stats.settled) * 100)}%`
                         : "—"}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{money(r.stats.totalStaked)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{money(r.staked)}</TableCell>
                     <TableCell className="text-right tabular-nums">
                       {r.stats.roi === null ? (
                         "—"

@@ -1,6 +1,11 @@
 // Instructor "run the book" dashboard: every bet the class placed, what the
 // house paid out, and what the book kept. Designed to be projected in class.
 import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { americanFromDecimal } from "@/lib/oddsFormat";
+import { storedDecimalOdds } from "@/lib/balances";
 import { Download, Landmark, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,6 +55,31 @@ export function ClassBookLedger({ classId, className, bets, nameByUserId }: Prop
   const [status, setStatus] = useState<string>("all");
   const [student, setStudent] = useState<string>("all");
   const [search, setSearch] = useState("");
+  const [settling, setSettling] = useState<string | null>(null);
+  const qc = useQueryClient();
+
+  // Instructor override: record a result for one bet, or void it and return the stake.
+  const settleBet = async (bet: BetRow, result: string) => {
+    setSettling(bet.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("settle-bets", {
+        body: { action: "manual", bet_id: bet.id, result },
+      });
+      if (error || !data?.ok) throw new Error(data?.error ?? error?.message ?? "Could not settle this bet");
+      toast.success(
+        result === "void"
+          ? `Voided — ${money(bet.stake)} stake returned`
+          : `Settled as ${result} — ${money(Number(data.payout ?? 0))} paid`,
+      );
+      for (const key of ["bets", "book-summary", "class-standings", "student-book"]) {
+        qc.invalidateQueries({ queryKey: [key] });
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not settle this bet");
+    } finally {
+      setSettling(null);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -85,7 +115,7 @@ export function ClassBookLedger({ classId, className, bets, nameByUserId }: Prop
     for (const b of bets) {
       const key = b.user_id;
       const row = map.get(key) ?? {
-        name: nameByUserId.get(key) ?? "Unknown student",
+        name: nameByUserId.get(key) ?? "Student",
         bets: 0, staked: 0, returned: 0, houseNet: 0,
       };
       row.bets += 1;
@@ -316,6 +346,7 @@ export function ClassBookLedger({ classId, className, bets, nameByUserId }: Prop
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Payout</TableHead>
                     <TableHead className="text-right">Book P&amp;L</TableHead>
+                    <TableHead>Settle or void</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -328,15 +359,17 @@ export function ClassBookLedger({ classId, className, bets, nameByUserId }: Prop
                             month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
                           })}
                         </TableCell>
-                        <TableCell className="whitespace-nowrap">{nameByUserId.get(b.user_id) ?? "—"}</TableCell>
+                        <TableCell className="whitespace-nowrap">{nameByUserId.get(b.user_id) ?? "Student"}</TableCell>
                         <TableCell className="max-w-[220px] truncate">{b.market_title}</TableCell>
                         <TableCell className="whitespace-nowrap">
-                          {b.selection}
-                          <span className="ml-1 text-xs text-muted-foreground">{b.bet_type}</span>
+                          {b.selection}{" "}
+                          <span className="text-xs text-muted-foreground">{b.bet_type}</span>
                         </TableCell>
                         <TableCell className="text-right tabular-nums">{money(b.stake)}</TableCell>
                         <TableCell className="text-right tabular-nums">
-                          {b.odds_decimal ? b.odds_decimal.toFixed(2) : "—"}
+                          {storedDecimalOdds(b.odds_decimal)
+                            ? `${americanFromDecimal(storedDecimalOdds(b.odds_decimal))} (${storedDecimalOdds(b.odds_decimal)!.toFixed(2)})`
+                            : "—"}
                         </TableCell>
                         <TableCell>
                           <Badge variant={statusVariant(b.status)} className="capitalize">{OPEN.has(b.status) ? "open" : b.status}</Badge>
@@ -350,6 +383,23 @@ export function ClassBookLedger({ classId, className, bets, nameByUserId }: Prop
                           }`}
                         >
                           {pnl === null ? "open" : money(pnl)}
+                        </TableCell>
+                        <TableCell>
+                          <Select
+                            value=""
+                            disabled={settling === b.id}
+                            onValueChange={(v) => settleBet(b, v)}
+                          >
+                            <SelectTrigger className="h-8 w-[130px]" aria-label={`Settle or void ${b.selection}`}>
+                              <SelectValue placeholder={settling === b.id ? "Saving…" : OPEN.has(b.status) ? "Settle…" : "Change…"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="won">Won</SelectItem>
+                              <SelectItem value="lost">Lost</SelectItem>
+                              <SelectItem value="push">Push</SelectItem>
+                              <SelectItem value="void">Void (return stake)</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </TableCell>
                       </TableRow>
                     );

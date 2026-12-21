@@ -14,7 +14,9 @@ import { AssignedLearning } from "@/components/learn/AssignedLearning";
 import { useActiveClass } from "@/context/ClassContext";
 import { useStudentBook, useClassStandings } from "@/hooks/useStudentBook";
 import { money, signedMoney } from "@/lib/money";
-import { toAmerican } from "@/lib/oddsFormat";
+import { americanFromDecimal } from "@/lib/oddsFormat";
+import { storedDecimalOdds, returnedOf } from "@/lib/balances";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Dashboard() {
   const { portfolio, topMovers, markets, classroom, ethicsSettings } = useMarket();
@@ -24,8 +26,11 @@ export default function Dashboard() {
 
   // Real money, read from the same bet records the instructor's book uses.
   const book = useStudentBook();
-  const { data: standings = [] } = useClassStandings();
-  const myRank = standings.findIndex((s) => s.user_id === portfolio.userId) + 1;
+  // Rank comes from the same query the Leaderboard page shows.
+  const { user } = useAuth();
+  const { data: standings, isSuccess: standingsLoaded } = useClassStandings();
+  const myRank = standings.findIndex((s) => s.user_id === user?.id) + 1;
+  const unranked = standingsLoaded && book.enrolled && myRank === 0;
 
   const modeMarketIds = useMemo(
     () => new Set(mode ? markets.filter((m) => marketMatchesMode(m, mode)).map((m) => m.id) : markets.map((m) => m.id)),
@@ -38,7 +43,7 @@ export default function Dashboard() {
     { label: "Bankroll", value: book.enrolled ? money(book.bankroll) : "—", icon: DollarSign, change: null as string | null, sub: "Available cash" },
     { label: "At Risk", value: money(book.atRisk), icon: Briefcase, change: book.netPnl !== 0 ? signedMoney(book.netPnl) : null, sub: "Open wagers" },
     { label: "Active Bets", value: String(book.openBets.length), icon: TrendingUp, change: null as string | null, sub: "Pending settle" },
-    { label: "Class Rank", value: myRank > 0 ? `#${myRank}` : "—", icon: GraduationCap, change: null as string | null, sub: "Leaderboard" },
+    { label: "Class Rank", value: myRank > 0 ? `#${myRank}` : "—", icon: GraduationCap, change: null as string | null, sub: unranked ? "Instructors aren't ranked" : `of ${standings.length || "—"} on the leaderboard` },
   ];
 
   return (
@@ -114,14 +119,14 @@ export default function Dashboard() {
               <div className="divide-y divide-border/60 font-mono text-xs">
                 {book.bets.slice(0, 5).map((b) => {
                   const open = b.status === "open" || b.status === "executed";
-                  const net = Number(b.payout ?? 0) - Number(b.stake ?? 0);
+                  const net = returnedOf(b) - Number(b.stake ?? 0);
                   return (
                     <div key={b.id} className="flex items-center justify-between gap-3 py-2.5">
                       <div className="space-y-0.5 min-w-0">
                         <p className="font-semibold text-foreground truncate font-sans text-xs">{b.market_title}</p>
                         <p className="text-[11px] text-muted-foreground truncate">
                           {b.selection}
-                          {b.odds_decimal ? ` · ${toAmerican(Number(b.odds_decimal))}` : ""}
+                          {b.odds_decimal ? ` · ${americanFromDecimal(storedDecimalOdds(b.odds_decimal))}` : ""}
                         </p>
                       </div>
                       <div className="text-right space-y-0.5 shrink-0">

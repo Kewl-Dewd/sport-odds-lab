@@ -3,16 +3,16 @@ import { Trophy, Medal, TrendingUp, Target, Zap, Gauge } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useActiveClass } from "@/context/ClassContext";
-import { useClassStandings, type StandingRow } from "@/hooks/useStudentBook";
+import { useClassStandings, type StandingEntry as StandingRow } from "@/hooks/useStudentBook";
 import { money, signedMoney, signedPct } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 type Board = "bankroll" | "return" | "efficiency" | "accuracy" | "activity";
 
 const boards: { key: Board; label: string; icon: typeof Trophy; description: string }[] = [
-  { key: "bankroll", label: "Bankroll", icon: Trophy, description: "Total available bankroll (starting bankroll minus stakes plus settled payouts)." },
-  { key: "return", label: "Best Return %", icon: TrendingUp, description: "Percentage return on capital across all settled positions." },
-  { key: "efficiency", label: "Most Efficient", icon: Gauge, description: "Highest net profit earned per wager accepted." },
+  { key: "bankroll", label: "Bankroll", icon: Trophy, description: "Available cash: starting bankroll minus open stakes and losing stakes, plus profit on winning bets." },
+  { key: "return", label: "Best Return %", icon: TrendingUp, description: "Profit as a percentage of stakes on settled bets. Open bets are not counted." },
+  { key: "efficiency", label: "Most Efficient", icon: Gauge, description: "Highest profit per settled bet. Open bets are not counted." },
   { key: "accuracy", label: "Most Accurate", icon: Target, description: "Highest win percentage on graded wagers." },
   { key: "activity", label: "Most Active", icon: Zap, description: "Total number of wagers placed into the book." },
 ];
@@ -24,13 +24,14 @@ const rankIcon = (rank: number) => {
   return <span className="text-xs font-mono text-muted-foreground w-4 text-center inline-block">{rank}</span>;
 };
 
-const perBet = (e: StandingRow) => (Number(e.bet_count) > 0 ? Number(e.net_pnl) / Number(e.bet_count) : 0);
+// ROI and profit per bet count settled bets only — open stakes are not losses.
+const perBet = (e: StandingRow) => e.balance.profitPerBet ?? 0;
 const winRate = (e: StandingRow) =>
   Number(e.settled_count) > 0 ? (Number(e.wins) / Number(e.settled_count)) * 100 : null;
 
 export default function Leaderboard() {
   const { activeEnrollment } = useActiveClass();
-  const { data: standings = [], isLoading } = useClassStandings();
+  const { data: standings, isLoading } = useClassStandings();
   const [board, setBoard] = useState<Board>("bankroll");
 
   const entries = useMemo(() => {
@@ -49,8 +50,8 @@ export default function Leaderboard() {
 
   const formatValue = (e: StandingRow) => {
     switch (board) {
-      case "return": return signedPct(e.roi_pct);
-      case "efficiency": return `${signedMoney(perBet(e))}/bet`;
+      case "return": return e.balance.roiPct === null ? "—" : signedPct(e.roi_pct);
+      case "efficiency": return e.balance.profitPerBet === null ? "—" : `${signedMoney(perBet(e))}/bet`;
       case "accuracy": return winRate(e) === null ? "—" : `${winRate(e)!.toFixed(0)}%`;
       case "activity": return `${e.bet_count} bets`;
       default: return money(e.bankroll, 0);
@@ -149,12 +150,12 @@ export default function Leaderboard() {
                         <td className="py-3 font-semibold font-sans text-foreground text-xs">{e.display_name}</td>
                         <td className="py-3 text-right font-bold text-foreground">{money(e.bankroll, 0)}</td>
                         <td className={cn("py-3 text-right font-bold", Number(e.roi_pct) >= 0 ? "price-up" : "price-down")}>
-                          {signedPct(e.roi_pct)}
+                          {e.balance.roiPct === null ? "—" : signedPct(e.roi_pct)}
                         </td>
                         <td className="py-3 text-right text-muted-foreground">{e.bet_count}</td>
                         <td className="py-3 text-right text-muted-foreground hidden sm:table-cell">{money(e.open_stake, 0)}</td>
                         <td className="py-3 text-right text-muted-foreground hidden sm:table-cell">{wr === null ? "—" : `${wr.toFixed(0)}%`}</td>
-                        <td className="py-3 text-right text-muted-foreground hidden lg:table-cell">{signedMoney(perBet(e))}</td>
+                        <td className="py-3 text-right text-muted-foreground hidden lg:table-cell">{e.balance.profitPerBet === null ? "—" : signedMoney(perBet(e))}</td>
                       </tr>
                     );
                   })}

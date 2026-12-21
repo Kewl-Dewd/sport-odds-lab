@@ -54,6 +54,8 @@ export function PersistenceBridge() {
         payout: w.settledPayout ?? null,
         placed_at: w.placedAt,
         settled_at: w.settledAt ?? null,
+        external_event_id: w.externalEventId ?? null,
+        event_starts_at: w.eventStartsAt ?? null,
         raw: w,
       });
       stamps.push([w.id, stamp]);
@@ -94,14 +96,16 @@ export function PersistenceBridge() {
         id: t.id,
         class_id: classId,
         user_id: user.id,
-        mode: "prediction",
+        // Stored like every other bet: a sportsbook moneyline at decimal odds.
+        mode: "sportsbook",
         market_id: t.marketId,
         market_title: t.marketTitle,
         selection: t.outcomeName,
-        bet_type: t.type,
+        bet_type: isBuy ? "moneyline" : "cashout",
         // A cash-out is money coming back, not new money at risk.
         stake: isBuy ? Math.abs(t.totalCost) : 0,
-        odds_decimal: t.pricePerShare,
+        // Decimal odds are the stored value; the engine prices as a probability.
+        odds_decimal: t.pricePerShare > 0 && t.pricePerShare < 1 ? 1 / t.pricePerShare : null,
         potential_payout: isBuy ? t.quantity : null,
         // Placement is not a result: a bet stays open until it is graded.
         status: isBuy ? "open" : "void",
@@ -126,7 +130,7 @@ export function PersistenceBridge() {
           return;
         }
         // Refresh every money view the moment a bet lands.
-        for (const key of ["student-book", "class-standings", "bets", "class-book-summary", "journal"]) {
+        for (const key of ["student-book", "class-standings", "bets", "book-summary", "journal"]) {
           qc.invalidateQueries({ queryKey: [key] });
         }
       });

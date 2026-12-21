@@ -22,7 +22,8 @@ import {
   type StudentStats,
 } from "@/lib/studentAnalytics";
 import { cn } from "@/lib/utils";
-import { toAmerican } from "@/lib/oddsFormat";
+import { toAmerican, americanFromDecimal } from "@/lib/oddsFormat";
+import { storedDecimalOdds, returnedOf } from "@/lib/balances";
 import { money, signedMoney, signedPct } from "@/lib/money";
 import { useStudentBook } from "@/hooks/useStudentBook";
 
@@ -255,7 +256,7 @@ export default function Portfolio() {
                 <tbody className="divide-y divide-border/30 font-mono">
                   {book.bets.map((b) => {
                     const open = b.status === "open" || b.status === "executed";
-                    const net = Number(b.payout ?? 0) - Number(b.stake ?? 0);
+                    const net = returnedOf(b) - Number(b.stake ?? 0);
                     const toWin = Math.max(0, Number(b.potential_payout ?? b.stake) - Number(b.stake));
                     return (
                       <tr key={b.id} className="hover:bg-muted/30 transition-colors">
@@ -742,7 +743,7 @@ export default function Portfolio() {
                               <td className="py-3 font-sans text-muted-foreground">{b.selection}</td>
                               <td className="py-3 text-right">{money(stake)}</td>
                               <td className="py-3 text-right">
-                                {b.odds_decimal ? toAmerican(Number(b.odds_decimal)) : "—"}
+                                {americanFromDecimal(storedDecimalOdds(b.odds_decimal))}
                               </td>
                               <td className="py-3 text-right text-emerald-500">
                                 {money(Math.max(0, payout - stake))}

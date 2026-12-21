@@ -44,6 +44,11 @@ export interface SportsbookWager {
   side?: "home" | "away" | "over" | "under" | "draw";
   point?: number;
   placedAt: string;
+  /** The live game this wager is on, so the settlement job can find the final score. */
+  externalEventId?: string;
+  eventStartsAt?: string;
+  homeTeam?: string;
+  awayTeam?: string;
   /** Settlement state */
   status: "open" | "won" | "lost" | "push" | "void";
   /** Settled payout (stake returned + winnings) — 0 if lost; stake if pushed/voided */
@@ -70,6 +75,26 @@ export function decimalToAmerican(decimal: number): number {
 export function decimalToImpliedProb(decimal: number): number {
   if (!Number.isFinite(decimal) || decimal <= 1) return 0;
   return 1 / decimal;
+}
+
+/**
+ * No-vig ("fair") probability of one line: its implied probability divided
+ * by the sum of implied probabilities across every side of the same market
+ * (both moneyline sides, the two sides of one spread, over and under of one
+ * total). Null when the other side is not on the board.
+ */
+export function noVigForLine(line: SportsbookLine, lines: SportsbookLine[]): number | null {
+  const sides = lines.filter((l) => {
+    if (l.kind !== line.kind) return false;
+    if (line.kind === "moneyline") return true;
+    if (line.point == null || l.point == null) return false;
+    return line.kind === "total"
+      ? Math.abs(l.point - line.point) < 1e-9
+      : Math.abs(Math.abs(l.point) - Math.abs(line.point)) < 1e-9;
+  });
+  if (sides.length < 2) return null;
+  const sum = sides.reduce((t, l) => t + decimalToImpliedProb(l.decimalOdds), 0);
+  return sum > 0 ? decimalToImpliedProb(line.decimalOdds) / sum : null;
 }
 
 /** Format American odds with sign. */

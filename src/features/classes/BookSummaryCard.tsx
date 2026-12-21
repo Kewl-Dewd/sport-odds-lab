@@ -18,12 +18,12 @@ interface Props {
 }
 
 export function BookSummaryCard({ classId, audience = "student" }: Props) {
-  const { data, isLoading } = useBookSummary(classId);
+  const { data, isLoading, isError } = useBookSummary(classId);
 
   if (!classId) return null;
 
   const stats = [
-    { label: "Handle (total wagered)", value: money(data?.handle ?? 0), hint: `${data?.bet_count ?? 0} bets · ${data?.bettor_count ?? 0} bettors` },
+    { label: "Handle (total wagered)", value: money(data?.handle ?? 0), hint: data ? `${data.bet_count} bets · ${data.bettor_count} bettors` : isError ? "Couldn't load — refresh to retry" : "Loading…" },
     { label: "Paid back to students", value: money(data?.paid_out ?? 0), hint: `on ${money(data?.settled_stake ?? 0)} of settled stakes` },
     { label: "Book profit / loss", value: money(data?.book_pnl ?? 0), hint: "settled stakes kept minus payouts", accent: true },
     { label: "Hold %", value: `${(data?.hold_pct ?? 0).toFixed(1)}%`, hint: "share of settled handle the book kept" },
@@ -58,7 +58,7 @@ export function BookSummaryCard({ classId, audience = "student" }: Props) {
                   s.accent ? (pnl >= 0 ? "text-success" : "text-destructive") : ""
                 }`}
               >
-                {isLoading ? "—" : s.value}
+                {isLoading || !data ? "—" : s.value}
               </p>
               <p className="text-[11px] text-muted-foreground mt-0.5">{s.hint}</p>
             </div>
