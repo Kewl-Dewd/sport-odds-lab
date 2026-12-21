@@ -363,5 +363,182 @@ export const ADDED: Record<string, LessonDesign> = {
         "why": "EV is an average over many bets, not the result of one bet."
       }
     ]
+  },
+  "practice-set-answer-key": {
+    "objectives": [
+      "Check that you are ready for the midterm project.",
+      "Find the topics you need to review."
+    ],
+    "task": "Use the odds converter on the Tools page to check your answers to questions 1 to 4.",
+    "reflection": "Pick the question you got wrong (or found hardest). Write out the correct steps in your own words.",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "How many of the 10 practice questions did you get right?",
+        "options": [
+          "9 or 10",
+          "7 or 8",
+          "5 or 6",
+          "4 or fewer"
+        ],
+        "answer": null,
+        "why": "Any answer is fine. If you got fewer than 7, review the Week 8 review lesson before the midterm."
+      },
+      {
+        "q": "Which skill do you most need to review?",
+        "options": [
+          "Converting odds",
+          "Implied chance and the vig",
+          "Expected value",
+          "Parlays"
+        ],
+        "answer": null,
+        "why": "Bring this topic to class or office hours."
+      },
+      {
+        "q": "True or false: a bet with a negative expected value will always lose.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": 1,
+        "why": "Negative EV means you lose on average over many bets. Any single bet can still win."
+      }
+    ]
+  },
+  "lab-stake-size-going-broke": {
+    "objectives": [
+      "Explain what a bankroll and a stake are.",
+      "Show with the simulator how stake size changes the chance of going broke.",
+      "Choose a sensible stake size for a budget."
+    ],
+    "task": "Open Tools and the Bet simulator. Use win rate 50%, odds -110, starting bankroll $1,000 and 50 bets. Run it three times with stakes of $10, $50 and $250. Record how many of the 100 runs went broke and how many ended ahead for each. Do your results look like the table?",
+    "reflection": "Looking at your simulator results, which stake size would you choose and why? What would you do if you lost five bets in a row?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "Three bettors have the same win rate. Who is most likely to go broke?",
+        "options": [
+          "The one with the smallest stake",
+          "The one with the biggest stake",
+          "All are equally likely",
+          "The one who bets on favourites"
+        ],
+        "answer": 1,
+        "why": "Bigger stakes mean a normal losing streak can wipe out the whole bankroll."
+      },
+      {
+        "q": "In 50 bets at a 50% win rate, how common is a streak of four losses in a row?",
+        "options": [
+          "Very rare (about 1 in 100)",
+          "About 1 in 10",
+          "More likely than not (about 8 in 10)",
+          "Impossible"
+        ],
+        "answer": 2,
+        "why": "Losing streaks are a normal part of random results."
+      },
+      {
+        "q": "Which is the safest plan?",
+        "options": [
+          "Bet 25% of your bankroll so you win faster",
+          "Set a bankroll you can afford to lose and bet a small amount each time",
+          "Double your stake after each loss",
+          "Bet everything on your best pick"
+        ],
+        "answer": 1,
+        "why": "Small, steady stakes keep normal losing streaks from ending your bankroll."
+      }
+    ]
+  },
+  "chasing-losses-gamblers-fallacy": {
+    "objectives": [
+      "Define chasing losses and the gambler's fallacy.",
+      "Explain why a past loss does not make a win more likely.",
+      "Show why doubling your bet after a loss is risky."
+    ],
+    "task": "Open My Bets and look at your bet history. Did you ever raise your stake right after a loss? Did you place a bet soon after a loss without writing a journal reason? Note what you find.",
+    "reflection": "Why do you think the feeling that a win is \"due\" is so strong, even when we know each event is separate? Have you seen this in sports, games or anywhere else?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "A coin has landed heads 6 times in a row. What is the chance of heads on the next flip?",
+        "options": [
+          "Less than 50%, because tails is due",
+          "50%",
+          "More than 50%, because heads is hot",
+          "1 in 64"
+        ],
+        "answer": 1,
+        "why": "Each flip is independent. Past flips don't change the next one."
+      },
+      {
+        "q": "Which of these is chasing losses?",
+        "options": [
+          "Setting a $50 budget before the term",
+          "Doubling your stake after three losses to win the money back",
+          "Taking a week off after a bad run",
+          "Writing a journal entry for each bet"
+        ],
+        "answer": 1,
+        "why": "Raising bets to win back losses is chasing."
+      },
+      {
+        "q": "Using the doubling system from $10, how much have you lost after five losses in a row?",
+        "options": [
+          "$50",
+          "$160",
+          "$310",
+          "$320"
+        ],
+        "answer": 2,
+        "why": "$10 + $20 + $40 + $80 + $160 = $310."
+      }
+    ]
+  },
+  "limits-revisited-budgets-time": {
+    "objectives": [
+      "Name Canada's three Lower-Risk Gambling Guidelines.",
+      "Compare your habits this term with the limits you set in Week 1.",
+      "Update your personal limits."
+    ],
+    "task": "Open your Week 1 personal limits reflection. Compare it with your actual betting this term (open My Bets). Then update your limits: add a time limit and say whether you kept your original limits.",
+    "reflection": "Compare your Week 1 limits with what you actually did. Did you keep them? What one change will you make for the rest of the term?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "According to the Lower-Risk Gambling Guidelines, how many days a month should you gamble at most?",
+        "options": [
+          "1",
+          "4",
+          "10",
+          "Every day is fine"
+        ],
+        "answer": 1,
+        "why": "The guideline is no more than 4 days per month."
+      },
+      {
+        "q": "A household earns $60,000 a year before tax. About how much per month fits the 1% guideline?",
+        "options": [
+          "$600",
+          "$50",
+          "$6",
+          "$500"
+        ],
+        "answer": 1,
+        "why": "1% of $60,000 is $600 a year, or $50 a month."
+      },
+      {
+        "q": "Who is advised to gamble less than the guidelines, or not at all?",
+        "options": [
+          "People who only bet on hockey",
+          "People with a personal or family history of gambling problems",
+          "People who win often",
+          "People over 30"
+        ],
+        "answer": 1,
+        "why": "The guidelines name people with mental health concerns, substance use problems, or a personal or family history of gambling problems."
+      }
+    ]
   }
 };

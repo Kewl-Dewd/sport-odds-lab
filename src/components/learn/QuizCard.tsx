@@ -39,8 +39,8 @@ export function QuizCard({ classId, quizKey, title, questions, best }: {
           <div className="grid gap-1.5">
             {qq.options.map((opt, j) => {
               const picked = answers[i] === j;
-              const right = submitted && j === qq.answer;
-              const wrong = submitted && picked && j !== qq.answer;
+              const right = submitted && (qq.answer === null ? picked : j === qq.answer);
+              const wrong = submitted && picked && qq.answer !== null && j !== qq.answer;
               return (
                 <button
                   key={j}

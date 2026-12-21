@@ -31,6 +31,6 @@ export function moduleQuiz(topicKey: string): QuizQuestion[] {
 
 /** Score a set of answers 0–100. */
 export function scoreQuiz(questions: QuizQuestion[], answers: (number | null)[]) {
-  const correct = questions.reduce((n, qq, i) => n + (answers[i] === qq.answer ? 1 : 0), 0);
+  const correct = questions.reduce((n, qq, i) => n + ((qq.answer === null ? answers[i] != null : answers[i] === qq.answer) ? 1 : 0), 0);
   return { correct, total: questions.length, score: questions.length ? Math.round((correct / questions.length) * 100) : 0 };
 }

@@ -5,8 +5,8 @@
 export interface QuizQuestion {
   q: string;
   options: string[];
-  /** Index of the correct option. */
-  answer: number;
+  /** Index of the correct option; null for a self-check question where any answer counts once chosen. */
+  answer: number | null;
   /** Feedback shown after submitting; also used in the answer key. */
   why: string;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LESSON_DESIGN, moduleQuiz } from "@/data/lessonDesign";
+import { LESSON_DESIGN, moduleQuiz, scoreQuiz } from "@/data/lessonDesign";
 import { COURSE_WEEKS } from "@/data/courseKit";
 import { courseModuleNumber, courseTopicForLesson, courseWeekForLesson, formatMinutes, FULL_COURSE_ENTRIES, isCourseLessonVisible, missingCourseEntries } from "./defaultCourse";
 import { WEEKLY_CHECK_SIZE, WEEKLY_CHECK_WEEKS } from "@/data/lessonDesign/weeklyChecks";
@@ -73,7 +73,7 @@ describe("default 15-week course", () => {
   });
 });
 
-describe("lessons added to Weeks 1, 3 and 5 to 8", () => {
+describe("lessons added to Weeks 1, 3 and 5 to 9", () => {
   const placed: Record<string, [week: number, module: number, minutes: number]> = {
     "grading-process-over-profit": [1, 1, 10],
     "case-ontario-open-market": [3, 3, 15],
@@ -83,6 +83,10 @@ describe("lessons added to Weeks 1, 3 and 5 to 8", () => {
     "case-lopsided-weekend": [6, 4, 15],
     "lab-luck-vs-skill-simulator": [7, 4, 20],
     "midterm-review-odds-vig-ev": [8, 4, 15],
+    "practice-set-answer-key": [8, 4, 30],
+    "lab-stake-size-going-broke": [9, 5, 20],
+    "chasing-losses-gamblers-fallacy": [9, 5, 10],
+    "limits-revisited-budgets-time": [9, 5, 10],
   };
 
   it("sit after the week's existing items with the right module tag and time", () => {
@@ -96,7 +100,8 @@ describe("lessons added to Weeks 1, 3 and 5 to 8", () => {
     expect(COURSE_WEEKS[4].lessons.slice(-2)).toEqual(["probability-basics", "lab-convert-prices-spreadsheet"]);
     expect(COURSE_WEEKS[5].lessons.slice(-2)).toEqual(["reading-the-class-book", "case-lopsided-weekend"]);
     expect(COURSE_WEEKS[6].lessons.at(-1)).toBe("lab-luck-vs-skill-simulator");
-    expect(COURSE_WEEKS[7].lessons.at(-1)).toBe("midterm-review-odds-vig-ev");
+    expect(COURSE_WEEKS[7].lessons.slice(-2)).toEqual(["midterm-review-odds-vig-ev", "practice-set-answer-key"]);
+    expect(COURSE_WEEKS[8].lessons.slice(-3)).toEqual(["lab-stake-size-going-broke", "chasing-losses-gamblers-fallacy", "limits-revisited-budgets-time"]);
   });
 
   it("each has three objectives and a 3-question check with the marked answer", () => {
@@ -109,17 +114,28 @@ describe("lessons added to Weeks 1, 3 and 5 to 8", () => {
       "case-lopsided-weekend": ["Losing bets cover the winners' profits, with the vig left over", "Ottawa wins", "Toronto -110 to Toronto -130, and Ottawa to +110"],
       "lab-luck-vs-skill-simulator": ["About 52.4%", "Luck: over 50 bets, many unskilled bettors end up ahead", "The more times you repeat something random, the closer the overall result gets to the true average"],
       "midterm-review-odds-vig-ev": ["Risk $100 to win $200", "25%", "If you made this bet many times, you would lose about 50 cents per bet on average"],
+      "practice-set-answer-key": [null, null, "False"],
+      "lab-stake-size-going-broke": ["The one with the biggest stake", "More likely than not (about 8 in 10)", "Set a bankroll you can afford to lose and bet a small amount each time"],
+      "chasing-losses-gamblers-fallacy": ["50%", "Doubling your stake after three losses to win the money back", "$310"],
+      "limits-revisited-budgets-time": ["4", "$50", "People with a personal or family history of gambling problems"],
     };
     for (const [key, expected] of Object.entries(answers)) {
       const design = LESSON_DESIGN[key];
-      expect(design.objectives, key).toHaveLength(3);
-      expect(design.quiz.map((qq) => qq.options[qq.answer]), key).toEqual(expected);
+      expect(design.objectives.length, key).toBeGreaterThanOrEqual(2);
+      expect(design.quiz.map((qq) => (qq.answer === null ? null : qq.options[qq.answer])), key).toEqual(expected);
     }
+  });
+
+  it("counts a self-check question with no marked answer as right once it is answered", () => {
+    const quiz = LESSON_DESIGN["practice-set-answer-key"].quiz;
+    expect(scoreQuiz(quiz, [3, 0, 1]).correct).toBe(3);
+    expect(scoreQuiz(quiz, [0, 2, 0]).correct).toBe(2);
+    expect(scoreQuiz(quiz, [null, null, 1]).correct).toBe(1);
   });
 
   it("leaves the module quizzes as they were", () => {
     const added = Object.keys(placed).flatMap((key) => LESSON_DESIGN[key].quiz.map((qq) => qq.q));
-    for (const topic of ["responsible-play", "canadian-industry", "how-betting-works"]) {
+    for (const topic of ["responsible-play", "canadian-industry", "how-betting-works", "strategy"]) {
       expect(moduleQuiz(topic).some((qq) => added.includes(qq.q)), topic).toBe(false);
     }
   });

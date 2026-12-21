@@ -81,7 +81,7 @@ describe("15-week course", () => {
       expect(d, m.key).toBeTruthy();
       expect(d.objectives.length, m.key).toBeGreaterThan(0);
       expect(d.quiz.length, m.key).toBeGreaterThanOrEqual(3);
-      for (const qq of d.quiz) expect(qq.answer).toBeLessThan(qq.options.length);
+      for (const qq of d.quiz) expect(qq.answer ?? 0).toBeLessThan(qq.options.length);
     }
   });
   it("every module quiz has 8–10 questions", () => {

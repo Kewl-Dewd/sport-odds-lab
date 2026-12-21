@@ -121,7 +121,7 @@ export default function InstructorKit() {
                       <p className="font-semibold">{m.title}</p>
                       {d.taskAnswer && <p><span className="font-medium">App task answer:</span> {d.taskAnswer}</p>}
                       <ol className="list-decimal space-y-0.5 pl-5">
-                        {d.quiz.map((qq) => <li key={qq.q}>{qq.q} <b>{L[qq.answer]}. {qq.options[qq.answer]}</b> <span className="text-muted-foreground">— {qq.why}</span></li>)}
+                        {d.quiz.map((qq) => <li key={qq.q}>{qq.q} <b>{qq.answer === null ? "Any answer counts" : `${L[qq.answer]}. ${qq.options[qq.answer]}`}</b> <span className="text-muted-foreground">— {qq.why}</span></li>)}
                       </ol>
                     </div>
                   );
