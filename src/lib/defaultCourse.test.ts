@@ -73,12 +73,16 @@ describe("default 15-week course", () => {
   });
 });
 
-describe("lessons added to Weeks 1, 3 and 5", () => {
+describe("lessons added to Weeks 1, 3 and 5 to 8", () => {
   const placed: Record<string, [week: number, module: number, minutes: number]> = {
     "grading-process-over-profit": [1, 1, 10],
     "case-ontario-open-market": [3, 3, 15],
     "probability-basics": [5, 4, 10],
     "lab-convert-prices-spreadsheet": [5, 4, 30],
+    "reading-the-class-book": [6, 4, 10],
+    "case-lopsided-weekend": [6, 4, 15],
+    "lab-luck-vs-skill-simulator": [7, 4, 20],
+    "midterm-review-odds-vig-ev": [8, 4, 15],
   };
 
   it("sit after the week's existing items with the right module tag and time", () => {
@@ -90,6 +94,9 @@ describe("lessons added to Weeks 1, 3 and 5", () => {
     expect(COURSE_WEEKS[0].lessons.at(-1)).toBe("grading-process-over-profit");
     expect(COURSE_WEEKS[2].lessons.at(-1)).toBe("case-ontario-open-market");
     expect(COURSE_WEEKS[4].lessons.slice(-2)).toEqual(["probability-basics", "lab-convert-prices-spreadsheet"]);
+    expect(COURSE_WEEKS[5].lessons.slice(-2)).toEqual(["reading-the-class-book", "case-lopsided-weekend"]);
+    expect(COURSE_WEEKS[6].lessons.at(-1)).toBe("lab-luck-vs-skill-simulator");
+    expect(COURSE_WEEKS[7].lessons.at(-1)).toBe("midterm-review-odds-vig-ev");
   });
 
   it("each has three objectives and a 3-question check with the marked answer", () => {
@@ -98,6 +105,10 @@ describe("lessons added to Weeks 1, 3 and 5", () => {
       "case-ontario-open-market": ["Registers operators and sets the rules they follow", "A star player with a deal with the betting company, saying \"bet with us\"", "19"],
       "probability-basics": ["65%", "12.5%", "If the game could be played 100 times, it would win about 70"],
       "lab-convert-prices-spreadsheet": ["2.50", "The sportsbook's built-in fee (the vig)", "50%"],
+      "reading-the-class-book": ["$500", "4.5%", "The book collects its fee no matter who wins"],
+      "case-lopsided-weekend": ["Losing bets cover the winners' profits, with the vig left over", "Ottawa wins", "Toronto -110 to Toronto -130, and Ottawa to +110"],
+      "lab-luck-vs-skill-simulator": ["About 52.4%", "Luck: over 50 bets, many unskilled bettors end up ahead", "The more times you repeat something random, the closer the overall result gets to the true average"],
+      "midterm-review-odds-vig-ev": ["Risk $100 to win $200", "25%", "If you made this bet many times, you would lose about 50 cents per bet on average"],
     };
     for (const [key, expected] of Object.entries(answers)) {
       const design = LESSON_DESIGN[key];

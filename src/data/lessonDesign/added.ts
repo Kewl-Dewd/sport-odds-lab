@@ -183,5 +183,185 @@ export const ADDED: Record<string, LessonDesign> = {
         "why": "52 / 104 = 0.50, or 50%."
       }
     ]
+  },
+  "reading-the-class-book": {
+    "objectives": [
+      "Define handle, open stakes and liability.",
+      "Read the class Book numbers in the app.",
+      "Explain why a sportsbook worries when most of the money is on one side."
+    ],
+    "task": "Open the Class Board. Write down the class handle, the number of bets and the number of bettors. Find the game with the most money on it. Which side has more money? If that side wins, does the class book gain or lose?",
+    "reflection": "If you ran the class book, what would you do if 90% of the money came in on the home team? Explain your choice.",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "Twenty-five students each bet $20. What is the handle?",
+        "options": [
+          "$25",
+          "$45",
+          "$500",
+          "$20"
+        ],
+        "answer": 2,
+        "why": "Handle is the total amount bet: 25 x $20 = $500."
+      },
+      {
+        "q": "A book's handle is $2,000 and it ends up $90 ahead. What is its hold?",
+        "options": [
+          "9%",
+          "4.5%",
+          "2%",
+          "45%"
+        ],
+        "answer": 1,
+        "why": "$90 / $2,000 = 0.045, or 4.5%."
+      },
+      {
+        "q": "Why does a sportsbook prefer money split evenly on both sides?",
+        "options": [
+          "It makes the games more exciting",
+          "The book collects its fee no matter who wins",
+          "It is required by law",
+          "It makes the odds easier to read"
+        ],
+        "answer": 1,
+        "why": "With balanced money, losers pay winners and the book keeps its built-in fee."
+      }
+    ]
+  },
+  "case-lopsided-weekend": {
+    "objectives": [
+      "Work out a book's result for each possible outcome of a game.",
+      "Compare a balanced book with a lopsided one.",
+      "Explain why sportsbooks move prices."
+    ],
+    "task": "Use the Tools page or a calculator. Redo Scenario B with $9,000 on Toronto and $3,000 on Ottawa, both at -110. What is the book's result if Toronto wins? If Ottawa wins?",
+    "reflection": "Fans often bet on their favourite team. How could a sportsbook in your city use that habit to its advantage? Is that fair to fans?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "In Scenario A, why does the book win no matter who wins?",
+        "options": [
+          "It picked the right team",
+          "Losing bets cover the winners' profits, with the vig left over",
+          "It cancelled some bets",
+          "The handle was large"
+        ],
+        "answer": 1,
+        "why": "With equal money at -110, the losers' $6,000 covers the winners' $5,454.55 profit."
+      },
+      {
+        "q": "In Scenario B, what result is the book hoping for?",
+        "options": [
+          "Toronto wins",
+          "Ottawa wins",
+          "It doesn't matter",
+          "A tie"
+        ],
+        "answer": 1,
+        "why": "The book wins $8,181.82 if Ottawa wins and loses $7,090.91 if Toronto wins."
+      },
+      {
+        "q": "Which price change helps balance a book with too much money on Toronto?",
+        "options": [
+          "Toronto -110 to Toronto +110",
+          "Toronto -110 to Toronto -130, and Ottawa to +110",
+          "Both teams to -150",
+          "Close betting on Ottawa"
+        ],
+        "answer": 1,
+        "why": "Making Toronto less attractive and Ottawa more attractive draws money to Ottawa."
+      }
+    ]
+  },
+  "lab-luck-vs-skill-simulator": {
+    "objectives": [
+      "Use the bet simulator to see how results spread out.",
+      "Explain why a short winning streak proves very little.",
+      "Describe what happens to a bettor's results as the number of bets grows."
+    ],
+    "task": "Open Tools and find the Bet simulator. Set win rate 50%, odds -110, stake $10, starting bankroll $1,000. Run it with 50 bets, then 500 bets, then 5,000 bets. For each, record the average final bankroll and how many of the 100 runs ended ahead. Then try 55% with 500 bets. What changes?",
+    "reflection": "Describe what happened in your simulator runs. How would you explain to a friend who just won five bets in a row why that doesn't prove they are good at betting?",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "At -110, what win rate do you need just to break even?",
+        "options": [
+          "50%",
+          "About 52.4%",
+          "55%",
+          "60%"
+        ],
+        "answer": 1,
+        "why": "You risk $110 to win $100, so you need to win 110 out of every 210 bets: 52.4%."
+      },
+      {
+        "q": "After 50 bets, a classmate with no special skill is up $60. What is the best explanation?",
+        "options": [
+          "They have found a system that works",
+          "Luck: over 50 bets, many unskilled bettors end up ahead",
+          "The sportsbook made a mistake",
+          "They bet on favourites"
+        ],
+        "answer": 1,
+        "why": "About 1 in 3 people with a 50% win rate are ahead after 50 bets at -110."
+      },
+      {
+        "q": "What does the law of large numbers say?",
+        "options": [
+          "Big bets win more often",
+          "The more times you repeat something random, the closer the overall result gets to the true average",
+          "Large teams win more games",
+          "Streaks always continue"
+        ],
+        "answer": 1,
+        "why": "Over many repetitions, luck evens out and the average shows through."
+      }
+    ]
+  },
+  "midterm-review-odds-vig-ev": {
+    "objectives": [
+      "Convert between American odds, decimal odds and percentages.",
+      "Find the vig and the fair chances on a two-sided game.",
+      "Work out the expected value of a simple bet."
+    ],
+    "task": "Pick one game on the Markets board. Write down both prices, convert each to decimal and implied %, find the total, then the fair %. Check your fair % against the \"Fair (no-vig)\" figure on the game's page.",
+    "reflection": "Which of these topics do you find hardest: converting odds, the vig, or expected value? Write one question you still have about it to bring to class.",
+    "inModuleQuiz": false,
+    "quiz": [
+      {
+        "q": "What does +200 mean?",
+        "options": [
+          "Risk $200 to win $100",
+          "Risk $100 to win $200",
+          "A 200% chance",
+          "The team is the favourite"
+        ],
+        "answer": 1,
+        "why": "A plus number is how much you win on a $100 stake. +200 is an underdog."
+      },
+      {
+        "q": "What is the implied chance of decimal odds 4.00?",
+        "options": [
+          "40%",
+          "25%",
+          "4%",
+          "75%"
+        ],
+        "answer": 1,
+        "why": "1 / 4.00 = 0.25, or 25%."
+      },
+      {
+        "q": "A bet has an EV of -$0.50 per $10. What does that mean?",
+        "options": [
+          "If you made this bet many times, you would lose about 50 cents per bet on average",
+          "You will lose 50 cents on this bet",
+          "You have a 50% chance to win",
+          "The book loses 50 cents"
+        ],
+        "answer": 0,
+        "why": "EV is an average over many bets, not the result of one bet."
+      }
+    ]
   }
 };
