@@ -34,6 +34,8 @@ export interface StudentBook {
   wins: number;
   losses: number;
   pushes: number;
+  /** Won, lost and pushed bets. Void bets are listed but not counted. */
+  settledCount: number;
   winRate: number;
   isLoading: boolean;
   classId: string | null;
@@ -66,7 +68,6 @@ export function useStudentBook(): StudentBook {
     const settledBets = bets.filter((b) => !isOpenBet(b.status));
     // Every figure below comes from the one shared balance calculation.
     const balance = balanceFromBets(bets, startingBankroll);
-    const pushes = settledBets.filter((b) => b.status === "push" || b.status === "void").length;
 
     return {
       startingBankroll,
@@ -85,7 +86,8 @@ export function useStudentBook(): StudentBook {
       bets,
       wins: balance.wins,
       losses: balance.losses,
-      pushes,
+      pushes: balance.pushes,
+      settledCount: balance.settledCount,
       winRate: balance.winRatePct ?? 0,
       isLoading: query.isLoading || classLoading,
       classId,
@@ -106,6 +108,9 @@ export interface StandingRow {
   returned: number;
   wins: number;
   settled_count: number;
+  /** Sent once the standings leave void bets out; absent before that. */
+  losses?: number;
+  pushes?: number;
   bankroll: number;
   net_pnl: number;
   roi_pct: number;
@@ -155,6 +160,8 @@ export function useClassBalances(classIdOverride?: string | null) {
           betCount: Number(r.bet_count),
           settledCount: Number(r.settled_count),
           wins: Number(r.wins),
+          losses: r.losses == null ? undefined : Number(r.losses),
+          pushes: r.pushes == null ? undefined : Number(r.pushes),
         });
         return {
           ...r,

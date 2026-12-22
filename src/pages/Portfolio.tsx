@@ -56,6 +56,11 @@ export default function Portfolio() {
   const { portfolio: rawPortfolio, portfolioStats, realizedPnL, markets: allMarkets, trades: allTrades, classroom, students } = useMarket();
   const { mode } = useMode();
   const book = useStudentBook();
+  // Void bets are listed but count in no record: with nothing settled, show a dash, not 0%.
+  const hasSettled = book.settledCount > 0;
+  const hasRecord = book.wins + book.losses > 0;
+  // Strengths notes mean little on a handful of bets.
+  const showStrengths = book.settledCount >= 10;
   const activeClassName = useActiveClass().activeEnrollment?.klass.name ?? "";
   const { user } = useAuth();
   const studentName =
@@ -138,7 +143,7 @@ export default function Portfolio() {
       `At Risk,${book.atRisk.toFixed(2)}`,
       `To Win,${book.toWin.toFixed(2)}`,
       `Settled P&L,${book.netPnl.toFixed(2)}`,
-      `ROI on Settled Bets,${book.settledBets.length ? `${book.roiPct.toFixed(1)}%` : ""}`,
+      `ROI on Settled Bets,${book.settledCount ? `${book.roiPct.toFixed(1)}%` : ""}`,
       ``,
       `Bets,${wagers.length}`,
       `Open Bets,${book.openBets.length}`,
@@ -208,8 +213,8 @@ export default function Portfolio() {
         <div className="rounded-lg border border-border/60 bg-card/60 backdrop-blur-sm p-3.5 shadow-subtle-card hover:border-emerald-500/30 transition-all">
           <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block mb-1">Bankroll</span>
           <p className="text-lg md:text-xl font-bold font-mono tracking-tight">{book.enrolled ? money(book.bankroll) : "—"}</p>
-          <span className={cn("text-xs font-mono font-medium block mt-1", book.roiPct >= 0 ? "text-emerald-500" : "text-rose-500")}>
-            {signedPct(book.roiPct)}
+          <span className={cn("text-xs font-mono font-medium block mt-1", !hasSettled ? "text-muted-foreground" : book.roiPct >= 0 ? "text-emerald-500" : "text-rose-500")}>
+            {hasSettled ? signedPct(book.roiPct) : "—"}
           </span>
         </div>
         <div className="rounded-lg border border-border/60 bg-card/60 backdrop-blur-sm p-3.5 shadow-subtle-card hover:border-emerald-500/30 transition-all">
@@ -334,7 +339,7 @@ export default function Portfolio() {
             <Target className="h-4 w-4 mx-auto text-emerald-500 mb-1.5" />
             <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Win Rate</span>
             <div className="mt-2">
-              <span className="text-xl font-bold font-mono tracking-tight">{(stats.winRate * 100).toFixed(0)}%</span>
+              <span className="text-xl font-bold font-mono tracking-tight">{hasRecord ? `${(stats.winRate * 100).toFixed(0)}%` : "—"}</span>
             </div>
           </div>
           <div className="rounded-lg border border-border/60 bg-card/60 p-4 text-center shadow-subtle-card">
@@ -394,7 +399,6 @@ export default function Portfolio() {
                 <CardContent className="pt-2">
                   <StatRow label="Total bets" value={stats.tradeCount} icon={<Zap className="h-3 w-3 text-emerald-500" />} />
                   <StatRow label="Bets placed" value={stats.buyCount} />
-                  <StatRow label="Cash-outs" value={stats.sellCount} />
                   <StatRow label="Avg stake" value={`$${stats.avgTradeSize.toFixed(2)}`} />
                   <StatRow label="Total handle" value={`$${stats.totalVolume.toFixed(0)}`} />
                   <StatRow label="Games bet" value={stats.marketsTraded} />
@@ -419,9 +423,9 @@ export default function Portfolio() {
                 <CardContent className="pt-2">
                   <StatRow label="Total return" value={`${stats.totalReturn >= 0 ? "+" : ""}$${stats.totalReturn.toFixed(2)}`}
                     className={stats.totalReturn >= 0 ? "text-emerald-500" : "text-rose-500"} />
-                  <StatRow label="Return %" value={`${stats.totalReturnPct >= 0 ? "+" : ""}${stats.totalReturnPct.toFixed(1)}%`}
-                    className={stats.totalReturnPct >= 0 ? "text-emerald-500" : "text-rose-500"} />
-                  <StatRow label="Win rate" value={`${(stats.winRate * 100).toFixed(0)}%`} />
+                  <StatRow label="Return %" value={hasSettled ? `${stats.totalReturnPct >= 0 ? "+" : ""}${stats.totalReturnPct.toFixed(1)}%` : "—"}
+                    className={!hasSettled ? undefined : stats.totalReturnPct >= 0 ? "text-emerald-500" : "text-rose-500"} />
+                  <StatRow label="Win rate" value={hasRecord ? `${(stats.winRate * 100).toFixed(0)}%` : "—"} />
                   <StatRow label="Wins / Losses" value={`${stats.winCount} / ${stats.lossCount}`} />
                   <StatRow label="Avg win size" value={`$${stats.avgWinSize.toFixed(2)}`} className="text-emerald-500" />
                   <StatRow label="Avg loss size" value={`$${stats.avgLossSize.toFixed(2)}`} className="text-rose-500" />
@@ -436,7 +440,7 @@ export default function Portfolio() {
                   <CardTitle className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Diagnostic Insights</CardTitle>
                 </CardHeader>
                 <CardContent className="pt-3">
-                  {stats.strengths.length > 0 && (
+                  {showStrengths && stats.strengths.length > 0 && (
                     <div className="space-y-2 mb-4">
                       <p className="text-[10px] font-mono font-medium text-emerald-500 uppercase tracking-wider">Strengths</p>
                       {stats.strengths.map((s, i) => (
@@ -458,7 +462,7 @@ export default function Portfolio() {
                       ))}
                     </div>
                   )}
-                  {stats.strengths.length === 0 && stats.weaknesses.length === 0 && (
+                  {(!showStrengths || stats.strengths.length === 0) && stats.weaknesses.length === 0 && (
                     <p className="text-xs font-mono text-muted-foreground text-center py-6">
                       More bet history required for diagnostic output.
                     </p>

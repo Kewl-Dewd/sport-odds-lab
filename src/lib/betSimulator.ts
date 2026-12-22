@@ -18,6 +18,8 @@ export interface SimulatorInput {
 
 export interface SimulatorResult {
   runs: number;
+  /** The bankroll every run started with. */
+  startingBankroll: number;
   average: number;
   lowest: number;
   highest: number;
@@ -61,6 +63,7 @@ export function simulateBets(input: SimulatorInput, random: () => number = Math.
   }
   return {
     runs,
+    startingBankroll: input.startingBankroll,
     average: finals.reduce((t, n) => t + n, 0) / runs,
     lowest: Math.min(...finals),
     highest: Math.max(...finals),

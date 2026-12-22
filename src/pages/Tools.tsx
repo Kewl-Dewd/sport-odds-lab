@@ -17,11 +17,11 @@ import {
 const pct = (x: number, d = 1) => (isFinite(x) ? `${(x * 100).toFixed(d)}%` : "—");
 const am = (x: number) => (isFinite(x) ? (x > 0 ? `+${Math.round(x)}` : `${Math.round(x)}`) : "—");
 
-function Stat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+function Stat({ label, value, highlight, tone }: { label: string; value: string; highlight?: boolean; tone?: "up" | "down" | "flat" }) {
   return (
     <div className="rounded-lg border border-border/60 bg-muted/20 p-3 hover:border-emerald-500/30 transition-colors">
       <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className={`text-base md:text-lg font-bold font-mono tabular-nums mt-1 ${highlight ? "text-emerald-500" : "text-foreground"}`}>
+      <div className={`text-base md:text-lg font-bold font-mono tabular-nums mt-1 ${tone === "up" ? "text-emerald-500" : tone === "down" ? "text-rose-500" : highlight ? "text-emerald-500" : "text-foreground"}`}>
         {value}
       </div>
     </div>
@@ -48,7 +48,7 @@ function OddsConverter() {
           <span>Real-Time Odds Converter</span>
         </CardTitle>
         <CardDescription className="text-xs">
-          Interactive multi-format price parser. Update any notation to synchronize formats.
+          Type odds in any format. The other formats update to match.
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -74,7 +74,7 @@ function OddsConverter() {
             update(p > 0 && p < 1 ? 1 / p : NaN, "implied", e.target.value);
           }} />
         </div>
-        {!isFinite(dec) && <p className="col-span-full text-xs font-mono text-rose-500">Invalid odds specification provided.</p>}
+        {!isFinite(dec) && <p className="col-span-full text-xs font-mono text-rose-500">Those odds are not valid.</p>}
       </CardContent>
     </Card>
   );
@@ -92,7 +92,7 @@ function NoVigCalc() {
           <span>No-Vig Fair Value Calculator (Two-Way)</span>
         </CardTitle>
         <CardDescription className="text-xs">
-          Input bookmaker lines on both outcomes to strip the built-in overround margin and isolate true probabilities.
+          Enter the price on each side. Remove the vig to find fair chances.
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-4 space-y-4">
@@ -114,7 +114,7 @@ function NoVigCalc() {
           <Stat label="Overround Vig" value={pct(r.overround, 2)} />
         </div>
         <p className="text-xs font-mono text-muted-foreground">
-          Combined implied probability sums to &gt; 100%. The differential represents the dealer&apos;s synthetic commission.
+          The two implied chances add to more than 100%. The extra is the vig, the book&apos;s cut.
         </p>
       </CardContent>
     </Card>
@@ -134,7 +134,7 @@ function ParlayCalc() {
           <span>Parlay House Edge Compounder</span>
         </CardTitle>
         <CardDescription className="text-xs">
-          Analyze how compounding multi-leg parlays geometrically escalates the bookmaker&apos;s mathematical advantage.
+          The house edge grows with every leg you add.
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-4 space-y-4">
@@ -163,12 +163,12 @@ function ParlayCalc() {
         </Button>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 pt-2">
           <Stat label="Parlay Price" value={`${am(decimalToAmerican(r.parlayDecimal))} (${isFinite(r.parlayDecimal) ? r.parlayDecimal.toFixed(2) : "—"})`} />
-          <Stat label="True Multi-Joint Prob" value={pct(r.fairProb, 2)} />
+          <Stat label="Chance all legs win" value={pct(r.fairProb, 2)} />
           <Stat label="Avg Leg Edge" value={pct(r.legEdges.reduce((s, x) => s + x, 0) / r.legEdges.length, 2)} />
           <Stat label="Compound House Edge" value={pct(r.parlayEdge, 2)} highlight />
         </div>
         <p className="text-xs font-mono text-muted-foreground">
-          Notice how the bookmaker&apos;s margin compounds exponentially with each additional correlated or independent leg.
+          Each leg has its own vig. Add a leg and the house edge on the whole parlay goes up.
         </p>
       </CardContent>
     </Card>
@@ -242,7 +242,7 @@ function BetSimulator() {
         {result && (
           <>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <Stat label="Average final bankroll" value={money(result.average)} highlight />
+              <Stat label="Average final bankroll" value={money(result.average)} tone={result.average > result.startingBankroll ? "up" : result.average < result.startingBankroll ? "down" : "flat"} />
               <Stat label="Lowest final bankroll" value={money(result.lowest)} />
               <Stat label="Highest final bankroll" value={money(result.highest)} />
               <Stat label="Runs that ended ahead" value={`${result.ahead} of ${result.runs}`} />
@@ -275,7 +275,7 @@ export default function Tools() {
           <span>Quantitative Tools</span>
         </h1>
         <p className="text-xs md:text-sm text-muted-foreground mt-1">
-          Precision sports market calculators for probability conversion, synthetic vigorish extraction, and parlay compounding models.
+          Calculators for sports odds. Convert odds. Remove the vig to find fair chances. See how parlays add up.
         </p>
       </div>
 

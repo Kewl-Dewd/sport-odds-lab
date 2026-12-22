@@ -12,6 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { missingCourseEntries } from "@/lib/defaultCourse";
+import { TERM_WINDOW_NAME, termWindowDates } from "@/lib/termWindow";
+import {
+  ClassDetailsFields, classDetailsError, classDetailsPayload, emptyClassDetails, useClassDetailsReady, type ClassDetails,
+} from "@/components/classes/ClassDetailsFields";
 
 export default function QuickSetup() {
   const nav = useNavigate();
@@ -23,6 +27,8 @@ export default function QuickSetup() {
   const [plan, setPlan] = useState(COURSE_PLANS[0].key);
   const [length, setLength] = useState<CourseLength>("semester");
   const [busy, setBusy] = useState(false);
+  const detailsReady = useClassDetailsReady();
+  const [details, setDetails] = useState<ClassDetails>(emptyClassDetails);
 
   const chosen = COURSE_PLANS.find((p) => p.key === plan)!;
   const len = COURSE_LENGTHS.find((l) => l.key === length)!;
@@ -31,6 +37,8 @@ export default function QuickSetup() {
 
   const submit = async () => {
     if (!name.trim()) return toast.error("Give your class a name.");
+    const problem = detailsReady ? classDetailsError(details) : null;
+    if (problem) return toast.error(problem);
     setBusy(true);
     try {
       const end = new Date(startDate.getTime() + len.days * 864e5);
@@ -38,6 +46,7 @@ export default function QuickSetup() {
         name: name.trim(), term: term.trim() || undefined, starting_bankroll: 1000,
         description: `${chosen.title} plan · ${len.label}`,
         semester_start: start, semester_end: end.toISOString().slice(0, 10),
+        ...(detailsReady ? classDetailsPayload(details) : {}),
       });
       // Assign lessons one due-date group at a time so each keeps its own due date.
       const groups = new Map<number, typeof schedule>();
@@ -52,7 +61,14 @@ export default function QuickSetup() {
       if (unscheduled.length) {
         await assign.mutateAsync({ classId: klass.id, modules: unscheduled, dueAt: null, startSortOrder: order });
       }
-      // The contest window is also the betting window, so it covers the whole plan.
+      // Term betting: students can bet any day from the start date to the end
+      // of the last course week. The contest only sets the dates it is scored.
+      const { error: termError } = await supabase.from("class_rounds").insert({
+        class_id: klass.id, name: TERM_WINDOW_NAME, kind: "term",
+        description: "Students can bet any day inside this window.",
+        ...termWindowDates(start, end), starting_bankroll: 1000, is_contest: false, scoring: "journal",
+      } as never);
+      if (termError) throw new Error(termError.message);
       const contestStart = startDate;
       await supabase.from("class_rounds").insert({
         class_id: klass.id, name: length === "weekend" ? "Weekend contest" : "Term contest",
@@ -79,6 +95,7 @@ export default function QuickSetup() {
           <div><Label>Class name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Sports Betting Markets" /></div>
           <div><Label>Term (optional)</Label><Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Winter 2027" /></div>
           <div><Label>Start date</Label><Input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></div>
+          {detailsReady && <ClassDetailsFields value={details} onChange={setDetails} idPrefix="quick" />}
         </CardContent>
       </Card>
 
@@ -107,7 +124,7 @@ export default function QuickSetup() {
       </Card>
 
       <Card><CardHeader><CardTitle className="text-base">Due-date schedule</CardTitle>
-        <CardDescription>{schedule.length} lessons receive due dates · the full 15-week course remains available · the two risk lessons must be finished before a first bet · contest scored on journal completion · $1,000 simulated bankroll</CardDescription></CardHeader>
+        <CardDescription>{schedule.length} lessons receive due dates · the full 15-week course remains available · the two risk lessons must be finished before a first bet · betting open for the whole term · contest scored on journal completion · $1,000 simulated bankroll</CardDescription></CardHeader>
         <CardContent>
           <ol className="text-sm space-y-1 list-decimal pl-5 max-h-64 overflow-y-auto">
             {schedule.map((l) => <li key={l.module.key}>{l.module.title} <span className="text-muted-foreground">— due {l.dueAt.toLocaleDateString()}</span></li>)}

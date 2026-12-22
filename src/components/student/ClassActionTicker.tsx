@@ -22,7 +22,7 @@ interface BetRow {
 interface TickerItem {
   key: string;
   name: string;
-  kind: "placed" | "won" | "lost" | "push";
+  kind: "placed" | "won" | "lost" | "push" | "void";
   text: string;
   amount: number;
   at: number;
@@ -88,7 +88,9 @@ export function ClassActionTicker() {
       } else {
         const payout = Number(b.payout ?? 0);
         const net = payout - Number(b.stake);
-        const kind = net > 0.01 ? "won" : net < -0.01 ? "lost" : "push";
+        // "Pushed" is only for a real push; a voided bet says so.
+        const kind: TickerItem["kind"] =
+          b.status === "void" ? "void" : b.status === "push" ? "push" : net > 0.01 ? "won" : net < -0.01 ? "lost" : "push";
         out.push({
           key: `${b.id}-settled`,
           name: who,
@@ -98,8 +100,10 @@ export function ClassActionTicker() {
               ? `${who} cashed ${b.selection} — ${b.market_title}`
               : kind === "lost"
                 ? `${who} lost on ${b.selection} — ${b.market_title}`
-                : `${who} pushed on ${b.selection} — ${b.market_title}`,
-          amount: kind === "push" ? Number(b.stake) : net,
+                : kind === "void"
+                  ? `${who === "You" ? "Your" : `${who}'s`} bet on ${b.selection} was voided (stake returned)`
+                  : `${who} pushed on ${b.selection} — ${b.market_title}`,
+          amount: kind === "push" || kind === "void" ? Number(b.stake) : net,
           at: new Date(b.settled_at ?? b.placed_at).getTime(),
         });
       }
@@ -163,7 +167,9 @@ export function ClassActionTicker() {
                       ? `+${money(it.amount)}`
                       : it.kind === "lost"
                         ? `-${money(it.amount)}`
-                        : "push"}
+                        : it.kind === "void"
+                          ? "void"
+                          : "push"}
                 </span>
                 <span className="text-muted-foreground">{relTime(it.at)}</span>
                 <span className="text-border">•</span>

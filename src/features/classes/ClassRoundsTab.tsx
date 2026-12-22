@@ -21,6 +21,13 @@ import {
 } from "@/features/classes/usePublishing";
 import { useRoster } from "@/features/classes/useClasses";
 import type { ClassRoundRow, RoundKind, RoundScoring } from "@/features/db";
+import { bettingStatus } from "@/lib/betRules";
+
+const KIND_LABELS: Record<string, string> = {
+  term: "Term betting", closed: "Closed", weekend: "Weekend", round: "Custom round", semester: "Semester",
+};
+/** Term betting and Closed windows decide when students may bet; the rest are contests. */
+const isBettingKind = (kind: string) => kind === "term" || kind === "closed";
 
 const toLocalInput = (iso: string) => {
   const d = new Date(iso);
@@ -44,6 +51,24 @@ export function ClassRoundsTab({ classId, startingBankroll }: { classId: string;
   const [maxStake, setMaxStake] = useState("");
   const [maxBets, setMaxBets] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ id: string; starts: string; ends: string } | null>(null);
+  const status = bettingStatus(rounds);
+
+  const saveDates = async () => {
+    if (!editing) return;
+    if (new Date(editing.ends) <= new Date(editing.starts)) return toast.error("End must be after start.");
+    try {
+      await update.mutateAsync({
+        id: editing.id,
+        starts_at: new Date(editing.starts).toISOString(),
+        ends_at: new Date(editing.ends).toISOString(),
+      });
+      toast.success("Dates saved.");
+      setEditing(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save the dates");
+    }
+  };
 
   const submit = async () => {
     if (!name.trim()) return toast.error("Give the window a name.");
@@ -55,7 +80,7 @@ export function ClassRoundsTab({ classId, startingBankroll }: { classId: string;
         starts_at: new Date(starts).toISOString(),
         ends_at: new Date(ends).toISOString(),
         starting_bankroll: Number(bankroll) || 0,
-        is_contest: isContest,
+        is_contest: isBettingKind(kind) ? false : isContest,
         scoring,
         max_stake_per_bet: maxStake ? Number(maxStake) : null,
         max_bets: maxBets ? Number(maxBets) : null,
@@ -71,21 +96,38 @@ export function ClassRoundsTab({ classId, startingBankroll }: { classId: string;
     <div className="space-y-6">
       <Card>
         <CardHeader>
+          <CardTitle className="text-base">
+            {status.open ? "Betting is open for students now" : "Betting is closed for students now"}
+          </CardTitle>
+          <CardDescription>
+            {status.reason}
+            {!status.open && (status.nextOpen
+              ? ` It opens again on ${status.nextOpen.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}.`
+              : " No later betting window is set.")}
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle className="text-base">New betting window / contest</CardTitle>
           <CardDescription>
-            A window controls when students may wager. Mark it as a contest to score it on its own leaderboard.
+            Students can bet any day inside the Term betting window. Add a Closed window for a break, such as a reading week.
+            A contest window only sets the dates a contest is scored; it never closes betting.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <Label className="text-xs">Name</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Week 3 Weekend Contest" />
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === "closed" ? "Reading week" : kind === "term" ? "Term betting" : "Week 3 Weekend Contest"} />
           </div>
           <div>
             <Label className="text-xs">Type</Label>
             <Select value={kind} onValueChange={(v) => setKind(v as RoundKind)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
+                <SelectItem value="term">Term betting</SelectItem>
+                <SelectItem value="closed">Closed (no betting)</SelectItem>
                 <SelectItem value="weekend">Weekend</SelectItem>
                 <SelectItem value="round">Custom round</SelectItem>
                 <SelectItem value="semester">Semester</SelectItem>
@@ -123,7 +165,7 @@ export function ClassRoundsTab({ classId, startingBankroll }: { classId: string;
             </Select>
           </div>
           <div className="flex items-center gap-2 pt-6">
-            <Switch checked={isContest} onCheckedChange={setIsContest} />
+            <Switch checked={!isBettingKind(kind) && isContest} onCheckedChange={setIsContest} disabled={isBettingKind(kind)} />
             <Label className="text-xs">Scored contest</Label>
           </div>
           <div className="pt-6">
@@ -158,20 +200,34 @@ export function ClassRoundsTab({ classId, startingBankroll }: { classId: string;
                       {r.name}
                       {r.is_contest && <Trophy className="ml-1.5 inline h-3.5 w-3.5 text-warning" />}
                     </TableCell>
-                    <TableCell className="capitalize text-muted-foreground">{r.kind}</TableCell>
+                    <TableCell className="text-muted-foreground">{KIND_LABELS[r.kind] ?? r.kind}</TableCell>
                     <TableCell className="text-muted-foreground text-xs">
-                      {new Date(r.starts_at).toLocaleString()} → {new Date(r.ends_at).toLocaleString()}
+                      {editing?.id === r.id ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Input type="datetime-local" aria-label={`${r.name} opens`} className="w-52" value={editing.starts} onChange={(e) => setEditing({ ...editing, starts: e.target.value })} />
+                          <Input type="datetime-local" aria-label={`${r.name} closes`} className="w-52" value={editing.ends} onChange={(e) => setEditing({ ...editing, ends: e.target.value })} />
+                          <Button size="sm" onClick={saveDates} disabled={update.isPending}>Save dates</Button>
+                          <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
+                        </div>
+                      ) : (
+                        <>{new Date(r.starts_at).toLocaleString()} → {new Date(r.ends_at).toLocaleString()}</>
+                      )}
                     </TableCell>
                     <TableCell>${Number(r.starting_bankroll).toLocaleString()}</TableCell>
                     <TableCell>
                       <Badge variant={isRoundOpen(r) ? "default" : "outline"}>
-                        {!r.is_active ? "paused" : isRoundOpen(r) ? "open" : new Date(r.starts_at) > new Date() ? "scheduled" : "closed"}
+                        {!r.is_active ? "paused" : isRoundOpen(r) ? (r.kind === "closed" ? "in effect" : r.kind === "term" ? "open" : "running") : new Date(r.starts_at) > new Date() ? "scheduled" : "ended"}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right space-x-2">
-                      <Button size="sm" variant="ghost" onClick={() => setOpenId(openId === r.id ? null : r.id)}>
-                        {openId === r.id ? "Hide" : "Standings"}
+                      <Button size="sm" variant="ghost" onClick={() => setEditing({ id: r.id, starts: toLocalInput(r.starts_at), ends: toLocalInput(r.ends_at) })}>
+                        Edit dates
                       </Button>
+                      {!isBettingKind(r.kind) && (
+                        <Button size="sm" variant="ghost" onClick={() => setOpenId(openId === r.id ? null : r.id)}>
+                          {openId === r.id ? "Hide" : "Standings"}
+                        </Button>
+                      )}
                       <Button size="sm" variant="ghost" onClick={() => update.mutate({ id: r.id, is_active: !r.is_active })}>
                         {r.is_active ? "Pause" : "Resume"}
                       </Button>
@@ -187,7 +243,7 @@ export function ClassRoundsTab({ classId, startingBankroll }: { classId: string;
         </CardContent>
       </Card>
 
-      {openId && <StandingsCard classId={classId} round={rounds.find((r) => r.id === openId)!} />}
+      {openId && rounds.some((r) => r.id === openId) && <StandingsCard classId={classId} round={rounds.find((r) => r.id === openId)!} />}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { twoWayVig } from "@/lib/oddsTools";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -17,20 +18,30 @@ import {
   Target,
 } from "lucide-react";
 
+// Each example is one real matchup with both moneyline prices; the implied
+// chances and the vig are worked out from those prices.
 const tickerItems = [
-  { league: "NBA", match: "BOS Celtics -140", opp: "NY Knicks +120", vig: "4.1%" },
-  { league: "NFL", match: "KC Chiefs -3.5 (-110)", opp: "SF 49ers +3.5 (-110)", vig: "4.7%" },
-  { league: "EPL", match: "Man City -175", opp: "Real Madrid +220", vig: "4.4%" },
-  { league: "MLB", match: "LAD Dodgers -160", opp: "NY Yankees +135", vig: "4.3%" },
-  { league: "METRICS", match: "Classroom Hold: 5.2%", opp: "Simulated Handle: $428,500", vig: "ACTIVE" },
-];
+  { league: "NHL", home: "Edmonton", homeOdds: -150, away: "Calgary", awayOdds: 130 },
+  { league: "NBA", home: "Boston", homeOdds: -140, away: "New York", awayOdds: 120 },
+  { league: "NFL", home: "Kansas City", homeOdds: -120, away: "San Francisco", awayOdds: 100 },
+  { league: "MLB", home: "Los Angeles", homeOdds: -160, away: "New York", awayOdds: 135 },
+].map((item) => {
+  const v = twoWayVig(item.homeOdds, item.awayOdds);
+  const price = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+  return {
+    league: item.league,
+    match: `${item.home} ${price(item.homeOdds)}`,
+    opp: `${item.away} ${price(item.awayOdds)}`,
+    vig: `Implied ${v.impliedA.toFixed(1)}% + ${v.impliedB.toFixed(1)}% = ${v.total.toFixed(1)}%. Vig ${v.vig.toFixed(1)}%.`,
+  };
+});
 
 const coursePrinciples = [
   {
     number: "01",
     icon: Target,
-    title: "Forecast before you position.",
-    text: "Students state their own win probability, then compare it with the market price, the no-vig probability, and expected value.",
+    title: "Think before you bet.",
+    text: "Students write a reason for every bet in a journal their instructor can read.",
     note: "Analysis over outcomes",
   },
   {
@@ -90,10 +101,10 @@ export default function Index() {
                     {item.league}
                   </span>
                   <span className="font-mono text-[10px] font-semibold tracking-[0.05em] sm:text-[11px]">{item.match}</span>
-                  <span className="font-mono text-[10px] text-primary-foreground/60 sm:text-[11px]">vs</span>
+                  <span className="font-mono text-[10px] text-primary-foreground/60 sm:text-[11px]">/</span>
                   <span className="font-mono text-[10px] font-semibold tracking-[0.05em] sm:text-[11px]">{item.opp}</span>
                   <span className="font-mono text-[9px] font-semibold tracking-[0.1em] text-accent sm:text-[10px]">
-                    {item.vig === "ACTIVE" ? "ACTIVE" : `vig ${item.vig}`}
+                    {item.vig}
                   </span>
                   <Sparkles className="h-3 w-3 text-accent" strokeWidth={1.8} />
                 </div>

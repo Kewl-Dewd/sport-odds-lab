@@ -14,7 +14,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useActiveMembership } from "@/features/classes/useClasses";
 import {
-  computeStudentStats, useMyBets, useMyJournal, useUpsertJournalEntry,
+  computeStudentStats, recordLabel, useMyBets, useMyJournal, useUpsertJournalEntry,
 } from "@/features/journal/useJournal";
 import { HouseMoneyBanner } from "@/features/HouseMoneyBanner";
 import type { BetRow } from "@/features/db";
@@ -87,7 +87,7 @@ export default function JournalPage() {
       <div className="grid gap-3 sm:grid-cols-4">
         <StatCard label="Bets logged" value={String(stats.totalBets)} />
         <StatCard label="Journal completion" value={`${Math.round(stats.journalCompletion * 100)}%`} />
-        <StatCard label="Record (settled)" value={`${stats.wins}–${stats.settled - stats.wins}`} />
+        <StatCard label="Record (settled)" value={recordLabel(stats)} />
         <StatCard
           label="ROI"
           value={stats.roi === null ? "—" : `${(stats.roi * 100).toFixed(1)}%`}

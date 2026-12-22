@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkBet, type BetRuleInput } from "./betRules";
+import { bettingStatus, checkBet, type BetRuleInput } from "./betRules";
 
 const now = new Date("2026-12-21T18:00:00");
 const klass = { require_journal: false, max_stake_per_bet: null, max_bets_per_day: null, allowed_sports: null };
@@ -51,13 +51,56 @@ describe("class bet rules", () => {
     expect(checkBet({ ...base, klass: k, sport: "Baseball" })?.code).toBe("sport");
   });
 
-  it("enforces betting windows when the class has any", () => {
-    const open = { name: "Week 3", starts_at: "2026-12-21T00:00:00", ends_at: "2026-12-22T00:00:00", is_active: true, max_stake_per_bet: 25 };
-    const later = { name: "Week 4", starts_at: "2026-12-28T00:00:00", ends_at: "2026-12-29T00:00:00", is_active: true };
-    expect(checkBet({ ...base, windows: [open] })).toBeNull();
-    expect(checkBet({ ...base, windows: [later] })?.code).toBe("window");
-    expect(checkBet({ ...base, windows: [later] })?.message).toContain("Week 4");
-    expect(checkBet({ ...base, windows: [{ ...open, is_active: false }] })?.code).toBe("window");
-    expect(checkBet({ ...base, windows: [open], stake: 30 })?.code).toBe("max_stake");
+  const term = { name: "Term betting", kind: "term", starts_at: "2026-09-08T00:00:00", ends_at: "2027-01-05T00:00:00", is_active: true };
+  const contest = { name: "Week 3 contest", kind: "weekend", starts_at: "2026-10-01T00:00:00", ends_at: "2026-10-04T00:00:00", is_active: true, max_stake_per_bet: 25 };
+
+  it("a contest window never closes betting outside its dates", () => {
+    // 21 Dec is weeks after the contest ended.
+    expect(checkBet({ ...base, windows: [contest] })).toBeNull();
+    expect(checkBet({ ...base, windows: [term, contest] })).toBeNull();
+    expect(checkBet({ ...base, windows: [{ ...contest, starts_at: "2027-02-01T00:00:00", ends_at: "2027-02-03T00:00:00" }] })).toBeNull();
+  });
+
+  it("a contest's stake cap applies only while the contest runs", () => {
+    expect(checkBet({ ...base, windows: [term, contest], stake: 30 })).toBeNull();
+    expect(checkBet({ ...base, windows: [term, contest], stake: 30, now: new Date("2026-10-02T12:00:00") })?.code).toBe("max_stake");
+  });
+
+  it("students can bet any day inside the Term betting window, within the class limits", () => {
+    expect(checkBet({ ...base, windows: [term] })).toBeNull();
+    expect(checkBet({ ...base, windows: [term], now: new Date("2026-11-11T03:00:00") })).toBeNull();
+    const k = { ...klass, max_stake_per_bet: 50 };
+    expect(checkBet({ ...base, klass: k, windows: [term], stake: 60 })?.code).toBe("max_stake");
+  });
+
+  it("blocks bets before and after the Term betting window with the student message", () => {
+    const before = checkBet({ ...base, windows: [term], now: new Date("2026-09-01T12:00:00") });
+    expect(before?.code).toBe("window");
+    expect(before?.message).toMatch(/^Betting is closed for your class right now\. It opens again on .*Sep.*8.*2026\.$/);
+    const after = checkBet({ ...base, windows: [term], now: new Date("2027-01-06T12:00:00") });
+    expect(after?.message).toBe("Betting is closed for your class. Ask your instructor if this is a mistake.");
+    // Pausing the Term betting window closes betting.
+    expect(checkBet({ ...base, windows: [{ ...term, is_active: false }, contest] })?.code).toBe("window");
+  });
+
+  it("a Closed window stops betting and names the day it opens again", () => {
+    const readingWeek = { name: "Reading week", kind: "closed", starts_at: "2026-12-19T00:00:00", ends_at: "2026-12-27T00:00:00", is_active: true };
+    const blocked = checkBet({ ...base, windows: [term, readingWeek] });
+    expect(blocked?.code).toBe("window");
+    expect(blocked?.message).toMatch(/It opens again on .*Dec.*27.*2026\.$/);
+    const status = bettingStatus([term, readingWeek], now);
+    expect(status.open).toBe(false);
+    expect(status.reason).toContain("Reading week");
+    expect(bettingStatus([term, readingWeek], new Date("2026-12-28T09:00:00")).open).toBe(true);
+    // A closed window that runs past the end of term leaves no later opening.
+    const toEnd = { ...readingWeek, ends_at: "2027-02-01T00:00:00" };
+    expect(bettingStatus([term, toEnd], now).nextOpen).toBeNull();
+  });
+
+  it("a student who has not joined a class cannot bet", () => {
+    const blocked = checkBet({ ...base, klass: null, needsClass: true });
+    expect(blocked?.code).toBe("no_class");
+    expect(blocked?.link?.to).toBe("/join");
+    expect(checkBet({ ...base, klass: null })).toBeNull();
   });
 });

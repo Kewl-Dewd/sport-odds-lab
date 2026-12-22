@@ -49,9 +49,11 @@ interface Props {
   className: string;
   bets: BetRow[];
   nameByUserId: Map<string, string>;
+  /** Enrolled students (no instructors), by display name. */
+  students: { userId: string; name: string }[];
 }
 
-export function ClassBookLedger({ classId, className, bets, nameByUserId }: Props) {
+export function ClassBookLedger({ classId, className, bets, nameByUserId, students }: Props) {
   const [status, setStatus] = useState<string>("all");
   const [student, setStudent] = useState<string>("all");
   const [search, setSearch] = useState("");
@@ -110,24 +112,26 @@ export function ClassBookLedger({ classId, className, bets, nameByUserId }: Prop
     return { staked, paid, houseNet, open, liability };
   }, [filtered]);
 
+  // One row per enrolled student, whether or not they have bet yet. Bets by
+  // the instructor's own seat are not a student's and get no row.
   const byStudent = useMemo(() => {
-    const map = new Map<string, { name: string; bets: number; staked: number; returned: number; houseNet: number }>();
-    for (const b of bets) {
-      const key = b.user_id;
-      const row = map.get(key) ?? {
-        name: nameByUserId.get(key) ?? "Student",
-        bets: 0, staked: 0, returned: 0, houseNet: 0,
-      };
-      row.bets += 1;
-      row.staked += b.stake;
-      if (SETTLED.has(b.status)) {
-        row.returned += b.payout ?? 0;
-        row.houseNet += b.stake - (b.payout ?? 0);
-      }
-      map.set(key, row);
-    }
-    return [...map.values()].sort((a, b) => b.houseNet - a.houseNet);
-  }, [bets, nameByUserId]);
+    return students
+      .map((s) => {
+        const row = { userId: s.userId, name: s.name, bets: 0, staked: 0, returned: 0, houseNet: 0 };
+        for (const b of bets) {
+          if (b.user_id !== s.userId) continue;
+          row.bets += 1;
+          row.staked += b.stake;
+          // A void bet returned its stake: nothing paid out, nothing kept.
+          if (SETTLED.has(b.status) && b.status !== "void") {
+            row.returned += b.payout ?? 0;
+            row.houseNet += b.stake - (b.payout ?? 0);
+          }
+        }
+        return row;
+      })
+      .sort((a, b) => b.houseNet - a.houseNet || a.name.localeCompare(b.name));
+  }, [bets, students]);
 
   const byMarket = useMemo(() => {
     const map = new Map<string, { title: string; bets: number; staked: number; houseNet: number; openLiability: number }>();
@@ -189,7 +193,7 @@ export function ClassBookLedger({ classId, className, bets, nameByUserId }: Prop
         <CardContent>
           {byStudent.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              No bets recorded yet. Once students place bets they show up here instantly.
+              No students enrolled yet. Each student gets a row here once they join.
             </p>
           ) : (
             <Table>
@@ -204,7 +208,7 @@ export function ClassBookLedger({ classId, className, bets, nameByUserId }: Prop
               </TableHeader>
               <TableBody>
                 {byStudent.map((s) => (
-                  <TableRow key={s.name}>
+                  <TableRow key={s.userId}>
                     <TableCell className="font-medium">{s.name}</TableCell>
                     <TableCell className="text-right tabular-nums">{s.bets}</TableCell>
                     <TableCell className="text-right tabular-nums">{money(s.staked)}</TableCell>

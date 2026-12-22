@@ -105,6 +105,12 @@ export function useCreateClass() {
       semester_start?: string;
       semester_end?: string;
       join_code?: string;
+      institution_name?: string | null;
+      course_code?: string | null;
+      province?: string | null;
+      time_zone?: string | null;
+      instructor_name?: string | null;
+      instructor_email?: string | null;
     }) =>
     {
       const klass = unwrap<ClassRow>(
@@ -170,7 +176,7 @@ export function useRegenerateJoinCode(classId: string) {
   });
 }
 
-/** Instructor-chosen course code (e.g. "SPM2020"). Must be unique across classes. */
+/** Instructor-chosen join code. Must be unique across classes. */
 export function useSetJoinCode(classId: string) {
   const qc = useQueryClient();
   return useMutation({

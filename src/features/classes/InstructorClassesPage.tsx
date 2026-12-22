@@ -1,44 +1,16 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Archive, Copy, Plus, School, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useCreateClass, useMyClasses } from "@/features/classes/useClasses";
+import { useMyClasses } from "@/features/classes/useClasses";
 
 export default function InstructorClassesPage() {
   const { data: classes = [], isLoading } = useMyClasses();
-  const createClass = useCreateClass();
-
-  const [createOpen, setCreateOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [term, setTerm] = useState("");
-  const [bankroll, setBankroll] = useState("1000");
-
+  // "New class" opens Quick class setup, so every class gets the course plan and due dates.
   const active = classes.filter((c) => !c.is_archived);
   const archived = classes.filter((c) => c.is_archived);
-
-  const submit = async () => {
-    if (!name.trim()) return;
-    try {
-      await createClass.mutateAsync({
-        name: name.trim(),
-        term: term.trim() || undefined,
-        starting_bankroll: Number(bankroll) || 1000,
-      });
-      toast.success("Class created");
-      setCreateOpen(false);
-      setName(""); setTerm(""); setBankroll("1000");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not create class");
-    }
-  };
 
   const copyCode = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -56,8 +28,8 @@ export default function InstructorClassesPage() {
             Create sections, share join codes, and configure each class independently.
           </p>
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-1.5 h-4 w-4" /> New class
+        <Button asChild>
+          <Link to="/instructor/quick-setup"><Plus className="mr-1.5 h-4 w-4" /> New class</Link>
         </Button>
       </div>
 
@@ -69,8 +41,8 @@ export default function InstructorClassesPage() {
             <p className="text-sm text-muted-foreground">
               No classes yet. Create your first section and share its join code with students.
             </p>
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="mr-1.5 h-4 w-4" /> Create a class
+            <Button asChild>
+              <Link to="/instructor/quick-setup"><Plus className="mr-1.5 h-4 w-4" /> Create a class</Link>
             </Button>
           </CardContent>
         </Card>
@@ -129,53 +101,6 @@ export default function InstructorClassesPage() {
         </>
       )}
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>New class section</DialogTitle>
-            <DialogDescription>
-              A join code is generated automatically — you can share or regenerate it afterward.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="class-name">Class name</Label>
-              <Input
-                id="class-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Sports Wagering Analytics — Section A"
-                autoFocus
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="class-term">Term (optional)</Label>
-              <Input
-                id="class-term"
-                value={term}
-                onChange={(e) => setTerm(e.target.value)}
-                placeholder="Fall 2026"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="class-bankroll">Starting bankroll ($)</Label>
-              <Input
-                id="class-bankroll"
-                type="number"
-                min={1}
-                value={bankroll}
-                onChange={(e) => setBankroll(e.target.value)}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button onClick={submit} disabled={createClass.isPending || !name.trim()}>
-              {createClass.isPending ? "Creating…" : "Create class"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

@@ -16,6 +16,8 @@ export interface BetRuleBet {
 
 export interface BetRuleWindow {
   name: string;
+  /** "term" opens betting, "closed" shuts it for a break; any other kind is a contest and never blocks a bet. */
+  kind?: string | null;
   starts_at: string;
   ends_at: string;
   is_active: boolean;
@@ -31,16 +33,18 @@ export interface BetRuleInput {
   myBets: BetRuleBet[];
   /** Ids of bets that have a written rationale. */
   journaledBetIds: Set<string>;
-  /** Betting windows from Windows & contests. None set = always open. */
+  /** Windows from Windows & contests. Only "Term betting" and "Closed" windows decide when betting is open. */
   windows: BetRuleWindow[];
   /** Both Week 1 risk lessons acknowledged. */
   gateAcknowledged: boolean;
   /** Instructors and admins in Student view may bet without acknowledging. */
   gateExempt: boolean;
+  /** A student who has not joined a class yet cannot bet. */
+  needsClass?: boolean;
   now?: Date;
 }
 
-export type BetBlockCode = "gate" | "window" | "sport" | "max_stake" | "max_bets" | "journal";
+export type BetBlockCode = "no_class" | "gate" | "window" | "sport" | "max_stake" | "max_bets" | "journal";
 
 export interface BetBlock {
   code: BetBlockCode;
@@ -70,11 +74,83 @@ export function sportAllowed(sport: string | null | undefined, allowed: string[]
   return list.some((a) => a === s || s.includes(a) || a.includes(s));
 }
 
+export const TERM_KIND = "term";
+export const CLOSED_KIND = "closed";
+const isTerm = (w: BetRuleWindow) => w.kind === TERM_KIND;
+const isClosed = (w: BetRuleWindow) => w.kind === CLOSED_KIND;
+
+export interface BettingStatus {
+  open: boolean;
+  /** Why betting is open or closed, for the instructor. */
+  reason: string;
+  /** When betting next opens; null when it is open now or no later window exists. */
+  nextOpen: Date | null;
+}
+
+const longDate = (d: Date) =>
+  d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+
+/**
+ * Whether students may bet right now. Betting is open inside a "Term betting"
+ * window and outside every "Closed" window. Contest windows only set the dates
+ * a contest is scored, so they never close betting. A class with no Term
+ * betting window is open.
+ */
+export function bettingStatus(windows: BetRuleWindow[], now: Date = new Date()): BettingStatus {
+  const allTerms = windows.filter(isTerm);
+  const terms = allTerms.filter((w) => w.is_active);
+  const closures = windows.filter((w) => isClosed(w) && w.is_active);
+  const openAt = (t: Date) =>
+    (allTerms.length === 0 || terms.some((w) => isWindowOpen(w, t))) && !closures.some((w) => isWindowOpen(w, t));
+
+  if (openAt(now)) {
+    const term = terms.find((w) => isWindowOpen(w, now));
+    return {
+      open: true,
+      reason: term ? `"${term.name}" runs until ${longDate(new Date(term.ends_at))}.` : "This class has no Term betting window, so betting is always open.",
+      nextOpen: null,
+    };
+  }
+
+  // Betting can next open when a term window starts or a closed window ends.
+  const candidates = [
+    ...terms.map((w) => new Date(w.starts_at)),
+    ...closures.map((w) => new Date(w.ends_at)),
+  ].filter((t) => t > now).sort((a, b) => a.getTime() - b.getTime());
+  const nextOpen = candidates.find((t) => openAt(t)) ?? null;
+
+  const closure = closures.find((w) => isWindowOpen(w, now));
+  const upcoming = terms.filter((w) => new Date(w.starts_at) > now);
+  const reason = closure
+    ? `"${closure.name}" is a closed window until ${longDate(new Date(closure.ends_at))}.`
+    : terms.length === 0
+      ? "The Term betting window is paused."
+      : upcoming.length > 0 && !terms.some((w) => new Date(w.ends_at) <= now)
+      ? "The Term betting window has not started yet."
+      : "The Term betting window has ended.";
+  return { open: false, reason, nextOpen };
+}
+
+/** The message a student sees when a window blocks a bet. */
+export function windowBlockMessage(status: BettingStatus): string {
+  return status.nextOpen
+    ? `Betting is closed for your class right now. It opens again on ${longDate(status.nextOpen)}.`
+    : "Betting is closed for your class. Ask your instructor if this is a mistake.";
+}
+
 /** Returns why the bet is blocked, or null when it may be placed. */
 export function checkBet(input: BetRuleInput): BetBlock | null {
   const now = input.now ?? new Date();
   const { klass } = input;
-  if (!klass) return null;
+  if (!klass) {
+    return input.needsClass
+      ? {
+          code: "no_class",
+          message: "Join your class with the join code from your instructor before you place a bet.",
+          link: { to: "/join", label: "Enter join code" },
+        }
+      : null;
+  }
 
   if (!input.gateAcknowledged && !input.gateExempt) {
     return {
@@ -84,23 +160,16 @@ export function checkBet(input: BetRuleInput): BetBlock | null {
     };
   }
 
+  const status = bettingStatus(input.windows, now);
+  if (!status.open) return { code: "window", message: windowBlockMessage(status) };
+
+  // A contest can cap stakes while it is running; it never closes betting.
   let windowCap: number | null = null;
-  if (input.windows.length > 0) {
-    const open = input.windows.filter((w) => isWindowOpen(w, now));
-    if (open.length === 0) {
-      const next = input.windows
-        .filter((w) => w.is_active && new Date(w.starts_at) > now)
-        .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime())[0];
-      return {
-        code: "window",
-        message: next
-          ? `Betting is closed. The next window, "${next.name}", opens ${new Date(next.starts_at).toLocaleString()}.`
-          : "Betting is closed. Your instructor has no betting window open right now.",
-      };
-    }
-    const caps = open.map((w) => Number(w.max_stake_per_bet)).filter((n) => n > 0);
-    if (caps.length) windowCap = Math.min(...caps);
-  }
+  const caps = input.windows
+    .filter((w) => !isClosed(w) && isWindowOpen(w, now))
+    .map((w) => Number(w.max_stake_per_bet))
+    .filter((n) => n > 0);
+  if (caps.length) windowCap = Math.min(...caps);
 
   if (!sportAllowed(input.sport, klass.allowed_sports)) {
     return {

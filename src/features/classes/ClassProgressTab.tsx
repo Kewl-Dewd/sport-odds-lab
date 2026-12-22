@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,8 @@ export function ClassProgressTab({ classId, roster, bets, journal }: Props) {
   const { data: lessons = [] } = useClassLessons(classId, { publishedOnly: true });
   const { data: progress = [] } = useClassCourseworkProgress(classId);
   const [q, setQ] = useState("");
+  const navigate = useNavigate();
+  const studentPath = (userId: string) => `/instructor/classes/${classId}/students/${userId}`;
 
   const rows = useMemo(() => {
     const betsByUser = new Map<string, BetRow[]>();
@@ -113,7 +116,7 @@ export function ClassProgressTab({ classId, roster, bets, journal }: Props) {
         <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <div>
             <CardTitle>Student progress</CardTitle>
-            <CardDescription>Learning completion and betting activity side by side.</CardDescription>
+            <CardDescription>Learning completion and betting activity side by side. Open a row for that student&apos;s page.</CardDescription>
           </div>
           <Input
             placeholder="Search students…"
@@ -143,9 +146,9 @@ export function ClassProgressTab({ classId, roster, bets, journal }: Props) {
               </TableHeader>
               <TableBody>
                 {filtered.map((r) => (
-                  <TableRow key={r.userId}>
+                  <TableRow key={r.userId} className="cursor-pointer" onClick={() => navigate(studentPath(r.userId))}>
                     <TableCell>
-                      <div className="font-medium">{r.name}</div>
+                      <div className="font-medium"><Link to={studentPath(r.userId)} onClick={(e) => e.stopPropagation()}>{r.name}</Link></div>
                       <div className="text-xs text-muted-foreground">{r.email}</div>
                     </TableCell>
                     <TableCell className="min-w-[150px]">
@@ -163,9 +166,7 @@ export function ClassProgressTab({ classId, roster, bets, journal }: Props) {
                     <TableCell className="text-right tabular-nums">{r.stats.totalBets}</TableCell>
                     <TableCell className="text-right tabular-nums">{r.stats.settled}</TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {r.stats.settled > 0
-                        ? `${Math.round((r.stats.wins / r.stats.settled) * 100)}%`
-                        : "—"}
+                      {r.stats.winRate === null ? "—" : `${Math.round(r.stats.winRate * 100)}%`}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{money(r.staked)}</TableCell>
                     <TableCell className="text-right tabular-nums">

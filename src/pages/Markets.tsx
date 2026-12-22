@@ -1,6 +1,7 @@
 import { formatGameTime } from "@/lib/gameTime";
 import { useState, useMemo, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
 import { Search, Clock, ChevronRight, Filter, SlidersHorizontal, TrendingUp, BarChart3, Zap, Loader2, RefreshCw } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,9 @@ const CATEGORY_LABELS: Record<string, string> = {
 export default function Markets() {
   const { markets: allMarkets, trades, liveBoardLoading, liveBoardError, loadLiveMarkets } = useMarket();
   const { mode } = useMode();
+  const { viewAsStudent } = useAuth();
+  // Set when an old or finished game's link sent the student here.
+  const notice = (useLocation().state as { notice?: string } | null)?.notice;
   const { leagues: enabledLeagues, classId, canEdit } = useBoardLeagues();
   const setBoardLeagues = useSetBoardLeagues();
   const enabledKey = enabledLeagues.join(",");
@@ -146,7 +150,7 @@ export default function Markets() {
           {liveBoardLoading && (
             <span className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-              Syncing feed…
+              Updating…
             </span>
           )}
           {!liveBoardLoading && liveBoardError && (
@@ -165,8 +169,12 @@ export default function Markets() {
         </div>
       </div>
 
-      {/* Instructor League Controls */}
-      {canEdit && classId && (
+      {notice && (
+        <div role="status" className="rounded-lg border bg-muted/40 p-3 text-sm">{notice}</div>
+      )}
+
+      {/* Instructor League Controls: hidden while previewing Student view */}
+      {canEdit && classId && !viewAsStudent && (
         <div className="space-y-3 rounded-md border border-primary/30 bg-card p-4 shadow-subtle-card sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">

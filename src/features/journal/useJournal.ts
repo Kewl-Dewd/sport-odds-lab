@@ -7,6 +7,7 @@ import {
   type BetRow,
   type BetJournalRow,
 } from "@/features/db";
+import { balanceFromBets } from "@/lib/balances";
 
 /** The current user's persisted bets, newest first. */
 export function useMyBets() {
@@ -96,12 +97,17 @@ export function useClassJournal(classId: string | undefined) {
 
 export interface StudentBetStats {
   totalBets: number;
+  /** Won, lost and pushed bets. Void bets are listed but not counted. */
   settled: number;
   wins: number;
+  losses: number;
+  pushes: number;
   totalStaked: number;
   totalReturned: number;
   /** (returned - staked) / staked over settled bets; null if none settled. */
   roi: number | null;
+  /** wins / (wins + losses); null until a bet is won or lost. */
+  winRate: number | null;
   journalCompletion: number; // 0..1
 }
 
@@ -109,20 +115,25 @@ export function computeStudentStats(
   bets: BetRow[],
   journal: Map<string, BetJournalRow>,
 ): StudentBetStats {
-  const settledStatuses = new Set(["won", "lost", "push", "void"]);
-  const settledBets = bets.filter((b) => settledStatuses.has(b.status));
-  const totalStaked = settledBets.reduce((s, b) => s + b.stake, 0);
-  const totalReturned = settledBets.reduce((s, b) => s + (b.payout ?? 0), 0);
+  const balance = balanceFromBets(bets, 0);
   return {
     totalBets: bets.length,
-    settled: settledBets.length,
-    wins: settledBets.filter((b) => b.status === "won").length,
-    totalStaked,
-    totalReturned,
-    roi: totalStaked > 0 ? (totalReturned - totalStaked) / totalStaked : null,
+    settled: balance.settledCount,
+    wins: balance.wins,
+    losses: balance.losses,
+    pushes: balance.pushes,
+    totalStaked: balance.settledStake,
+    totalReturned: balance.settledReturned,
+    roi: balance.roiPct === null ? null : balance.roiPct / 100,
+    winRate: balance.winRatePct === null ? null : balance.winRatePct / 100,
     journalCompletion:
       bets.length > 0
         ? bets.filter((b) => journal.has(b.id)).length / bets.length
         : 1,
   };
+}
+
+/** "3–2", or "3–2–1" when there are pushes. */
+export function recordLabel(stats: Pick<StudentBetStats, "wins" | "losses" | "pushes">) {
+  return `${stats.wins}–${stats.losses}${stats.pushes > 0 ? `–${stats.pushes}` : ""}`;
 }

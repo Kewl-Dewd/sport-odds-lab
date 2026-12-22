@@ -32,6 +32,15 @@ export interface ClassRow {
   is_archived: boolean;
   created_at: string;
   updated_at: string;
+  // Class details and leaderboard settings: present once the class has them.
+  institution_name?: string | null;
+  course_code?: string | null;
+  province?: string | null;
+  time_zone?: string | null;
+  instructor_name?: string | null;
+  instructor_email?: string | null;
+  leaderboard_visible?: boolean;
+  leaderboard_nicknames_only?: boolean;
 }
 
 export interface ClassMemberRow {
@@ -133,7 +142,8 @@ export function unwrap<T>(result: { data: T | null; error: { message: string } |
 
 // ── Instructor market publishing, rounds & contests ───────────────
 
-export type RoundKind = "semester" | "weekend" | "round";
+/** "term" is the class's betting window and "closed" a break inside it; the rest are contests. */
+export type RoundKind = "semester" | "weekend" | "round" | "term" | "closed";
 export type RoundScoring = "brier" | "clv" | "journal" | "profit" | "roi" | "wins";
 
 export interface ClassRoundRow {

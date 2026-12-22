@@ -1,5 +1,5 @@
 // Everything an instructor needs to get students into a class:
-// course code, invite link, projectable QR code, and email invites.
+// join code, invite link, projectable QR code, and email invites.
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Copy, Mail, QrCode, Send, Trash2 } from "lucide-react";
@@ -63,10 +63,10 @@ export function ClassInviteCard({ classId, joinCode, className }: {
       <CardContent className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label>Course code</Label>
+            <Label>Join code</Label>
             <div className="flex gap-2">
               <Input readOnly value={joinCode} className="font-mono text-lg tracking-[0.3em]" />
-              <Button variant="outline" size="icon" onClick={() => copy(joinCode, "Course code")} aria-label="Copy course code">
+              <Button variant="outline" size="icon" onClick={() => copy(joinCode, "Join code")} aria-label="Copy join code">
                 <Copy className="h-4 w-4" />
               </Button>
             </div>

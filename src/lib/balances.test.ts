@@ -40,6 +40,28 @@ describe("balances", () => {
     expect(b.winRatePct).toBeNull();
   });
 
+  it("lists void bets but leaves them out of the record, win rate and ROI", () => {
+    const b = balanceFromBets(
+      [bet("won", 100, 2, 200), bet("lost", 100, 2, 0), bet("push", 50, 1.9, 50), bet("void", 1000, 1.9, 1000)],
+      1000,
+    );
+    expect(b.betCount).toBe(4);
+    expect(b.settledCount).toBe(3);
+    expect(b.voids).toBe(1);
+    expect(b.pushes).toBe(1);
+    expect(b.settledStake).toBe(250);
+    expect(b.winRatePct).toBe(50);
+    expect(b.roiPct).toBe(0);
+    expect(b.availableCash).toBe(1000);
+  });
+
+  it("has no ROI or win rate when only void bets exist", () => {
+    const b = balanceFromBets([bet("void", 40, 1.9, 40)], 1000);
+    expect(b.settledCount).toBe(0);
+    expect(b.roiPct).toBeNull();
+    expect(b.winRatePct).toBeNull();
+  });
+
   it("gives the same answer from bet rows and from server totals", () => {
     const fromBets = balanceFromBets([bet("open", 25, 2), bet("won", 100, 1.5, 150)], 1000);
     const fromTotals = computeBalance({
@@ -52,6 +74,8 @@ describe("balances", () => {
       settledCount: 1,
       wins: 1,
       losses: 0,
+      pushes: 0,
+      voids: 0,
     });
     expect(fromTotals).toEqual(fromBets);
   });

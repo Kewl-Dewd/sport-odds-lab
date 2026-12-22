@@ -46,6 +46,8 @@ import DefaultCourseBootstrap from "@/components/learn/DefaultCourseBootstrap";
 import GetAccess from "./pages/GetAccess.tsx";
 import Gradebook from "./pages/Gradebook";
 import QuickSetup from "./pages/QuickSetup";
+import StudentDetail from "./pages/StudentDetail";
+import { RequireClass } from "@/components/access/RequireClass";
 import InstructorKit from "./pages/InstructorKit";
 import ForInstructors from "./pages/ForInstructors";
 import ForAdministrators from "./pages/ForAdministrators";
@@ -81,8 +83,8 @@ const App = () => (
 
                           <Route path="/choose-mode" element={<ProtectedRoute><ChooseMode /></ProtectedRoute>} />
                           <Route path="/dashboard" element={<ProtectedRoute requireMode><RequireAccess><Dashboard /></RequireAccess></ProtectedRoute>} />
-                          <Route path="/markets" element={<ProtectedRoute requireMode><RequireAccess><Markets /></RequireAccess></ProtectedRoute>} />
-                          <Route path="/markets/:id" element={<ProtectedRoute requireMode><RequireAccess><MarketDetail /></RequireAccess></ProtectedRoute>} />
+                          <Route path="/markets" element={<ProtectedRoute requireMode><RequireAccess><RequireClass><Markets /></RequireClass></RequireAccess></ProtectedRoute>} />
+                          <Route path="/markets/:id" element={<ProtectedRoute requireMode><RequireAccess><RequireClass><MarketDetail /></RequireClass></RequireAccess></ProtectedRoute>} />
                           <Route path="/portfolio" element={<ProtectedRoute requireMode><RequireAccess><Portfolio /></RequireAccess></ProtectedRoute>} />
                           <Route path="/leaderboard" element={<ProtectedRoute requireMode><RequireAccess><Leaderboard /></RequireAccess></ProtectedRoute>} />
                           <Route path="/calibration" element={<Navigate to="/portfolio" replace />} />
@@ -106,12 +108,13 @@ const App = () => (
                           <Route path="/access" element={<ProtectedRoute><GetAccess /></ProtectedRoute>} />
                           <Route path="/checkout/return" element={<ProtectedRoute><CheckoutReturn /></ProtectedRoute>} />
                           <Route path="/admin/platform" element={<ProtectedRoute><PlatformAdminPage /></ProtectedRoute>} />
-                          <Route path="/class-board" element={<ProtectedRoute><RequireAccess><ClassBoardPage /></RequireAccess></ProtectedRoute>} />
+                          <Route path="/class-board" element={<ProtectedRoute><RequireAccess><RequireClass><ClassBoardPage /></RequireClass></RequireAccess></ProtectedRoute>} />
                           <Route path="/learn" element={<ProtectedRoute><Learn /></ProtectedRoute>} />
                           <Route path="/journal" element={<ProtectedRoute><JournalPage /></ProtectedRoute>} />
                           <Route path="/responsible-play" element={<ProtectedRoute><ResponsibleGamblingPage /></ProtectedRoute>} />
                           <Route path="/instructor/classes" element={<ProtectedRoute requireInstructor><InstructorClassesPage /></ProtectedRoute>} />
                           <Route path="/instructor/classes/:id" element={<ProtectedRoute requireInstructor><InstructorClass /></ProtectedRoute>} />
+                          <Route path="/instructor/classes/:id/students/:userId" element={<ProtectedRoute requireInstructor><StudentDetail /></ProtectedRoute>} />
                           <Route path="/auth" element={<Auth />} />
                           <Route path="/privacy" element={<Privacy />} />
                           <Route path="/reset-password" element={<ResetPassword />} />

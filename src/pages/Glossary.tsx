@@ -13,20 +13,14 @@ interface GlossaryTerm {
 
 const TERMS: GlossaryTerm[] = [
   {
-    term: "Price (per $1 payout)",
-    definition: "What one unit of a bet costs. A unit pays $1.00 if your side wins and $0 if it loses. Prices run from 1¢ to 99¢ and reflect how likely the board thinks that outcome is.",
-    category: "pricing",
-    example: "A price of 65¢ means the board is pricing roughly a 65% chance to win.",
-  },
-  {
     term: "Implied Chance to Win",
-    definition: "The win probability baked into the current price or odds. Convert American odds to a percentage, or read the price directly.",
+    definition: "The win probability baked into the odds. Convert American odds to a percentage.",
     category: "pricing",
-    example: "'Lakers ML' priced at 60¢ implies a 60% chance to win.",
+    example: "-150 implies a 60% chance to win. +130 implies 43.5%.",
   },
   {
     term: "Moneyline",
-    definition: "A straight bet on who wins the game, with no points involved. Favorites are priced higher (cost more per $1 of payout); underdogs are cheaper.",
+    definition: "A straight bet on who wins the game, with no points involved. Favourites have a minus price, such as -150. Underdogs have a plus price, such as +130.",
     category: "pricing",
   },
   {
@@ -44,29 +38,17 @@ const TERMS: GlossaryTerm[] = [
     term: "Vig (Juice)",
     definition: "The book's built-in margin. It's why the two sides of a market add up to more than 100% of implied chance — that overround is the house's expected cut.",
     category: "market",
-    example: "Both sides priced at 52¢ → 104% total. The extra 4% is the vig.",
+    example: "Both sides at -110 imply 52.4% each, 104.8% in total. The extra 4.8% is the vig.",
   },
   {
     term: "Line Movement",
-    definition: "How the board's price shifts as bets come in and news breaks. Heavy action on one side pushes that price up and the other side down.",
+    definition: "How a price changes before a game, from news or betting at real sportsbooks. In this class, prices come from a live feed and your bets don't move them.",
     category: "market",
-  },
-  {
-    term: "Line Movement Cost",
-    definition: "The gap between the price you saw and the average price you actually got. Bigger stakes move the line against you as you fill.",
-    category: "trading",
-    example: "Board shows 50¢, your large bet fills at 52.3¢ average → 2.3¢ of movement cost.",
   },
   {
     term: "Stake",
     definition: "The amount of bankroll you put at risk on a single bet. Your stake is deducted immediately and is gone if the bet loses.",
     category: "trading",
-  },
-  {
-    term: "Units",
-    definition: "How many $1 payouts your bet is buying. Units × price = your stake; units × $1 = your payout if it wins.",
-    category: "trading",
-    example: "100 units at 40¢ = $40 stake, $100 payout if it wins.",
   },
   {
     term: "Payout",
@@ -80,9 +62,8 @@ const TERMS: GlossaryTerm[] = [
   },
   {
     term: "Open Bets",
-    definition: "Bets on games that haven't settled yet. Their value moves with the board until the final whistle.",
+    definition: "Bets on games that haven't finished. Your stake is held until the game is graded.",
     category: "portfolio",
-    example: "Bet at 40¢, board now 55¢ → you're up 15¢ per unit, but nothing is locked in.",
   },
   {
     term: "Settled P&L",
@@ -142,7 +123,7 @@ const TERMS: GlossaryTerm[] = [
   },
   {
     term: "ROI per Bet",
-    definition: "Total profit divided by total staked. Above 0% means you're beating the book overall; anything above 5% is strong.",
+    definition: "Total profit divided by total staked. Over a short run, ROI mostly shows luck.",
     category: "portfolio",
   },
 ];

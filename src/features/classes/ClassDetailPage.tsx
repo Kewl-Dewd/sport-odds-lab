@@ -34,11 +34,19 @@ import { ClassInviteCard } from "@/features/classes/ClassInviteCard";
 import { ClassCourseworkTab } from "@/features/classes/ClassCourseworkTab";
 import { ClassProgressTab } from "@/features/classes/ClassProgressTab";
 import { TRIAL_DAYS, trialDaysLeft } from "@/hooks/useAccess";
+import { SubmissionsTab } from "@/components/classes/SubmissionsTab";
+import {
+  ClassDetailsFields, classDetailsError, classDetailsFrom, classDetailsPayload, type ClassDetails,
+} from "@/components/classes/ClassDetailsFields";
+import { PROVINCE_REMINDER } from "@/lib/classSettings";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 
 export default function ClassDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data: klass, isLoading } = useClass(id);
-  const { data: roster = [] } = useRoster(id);
+  const { data: roster = [], isLoading: rosterLoading } = useRoster(id);
   const { data: bets = [] } = useClassBets(id);
   const { data: journal = new Map() } = useClassJournal(id);
   // Bettors who are not on the student roster (the instructor's own seat, a
@@ -109,7 +117,7 @@ export default function ClassDetailPage() {
               {klass.is_archived && <Badge variant="outline">Archived</Badge>}
             </h1>
             <p className="text-sm text-muted-foreground">
-              {roster.length} student{roster.length === 1 ? "" : "s"} · {bets.length} recorded bet{bets.length === 1 ? "" : "s"}
+              {rosterLoading ? "Loading students…" : `${roster.length} student${roster.length === 1 ? "" : "s"}`} · {bets.length} recorded bet{bets.length === 1 ? "" : "s"}
             </p>
           </div>
         </div>
@@ -123,6 +131,10 @@ export default function ClassDetailPage() {
         </div>
       </div>
 
+      {"province" in klass && !klass.province && (
+        <div role="status" className="rounded-lg border bg-muted/40 p-3 text-sm">{PROVINCE_REMINDER}</div>
+      )}
+
       <Tabs defaultValue="book">
         <TabsList>
           <TabsTrigger value="settings">Settings</TabsTrigger>
@@ -130,6 +142,7 @@ export default function ClassDetailPage() {
           <TabsTrigger value="rounds">Windows &amp; contests</TabsTrigger>
           <TabsTrigger value="book">Book dashboard</TabsTrigger>
           <TabsTrigger value="coursework">Coursework</TabsTrigger>
+          <TabsTrigger value="submissions">Submissions</TabsTrigger>
           <TabsTrigger value="progress">Student progress</TabsTrigger>
           <TabsTrigger value="roster">Roster</TabsTrigger>
           <TabsTrigger value="journal">Journal review</TabsTrigger>
@@ -152,6 +165,10 @@ export default function ClassDetailPage() {
         </TabsContent>
 
 
+        <TabsContent value="submissions" className="mt-4">
+          <SubmissionsTab classId={klass.id} roster={roster} />
+        </TabsContent>
+
         <TabsContent value="progress" className="mt-4">
           <ClassProgressTab classId={klass.id} roster={roster} bets={bets} journal={journal} />
         </TabsContent>
@@ -163,6 +180,7 @@ export default function ClassDetailPage() {
             className={klass.name}
             bets={bets}
             nameByUserId={nameByUserId}
+            students={roster.map((m) => ({ userId: m.user_id, name: nameByUserId.get(m.user_id) ?? "Student" }))}
           />
         </TabsContent>
 
@@ -212,6 +230,21 @@ function SettingsTab({ klass }: { klass: Klass }) {
     });
   }, [klass]);
 
+  // Class details (institution, course code, province, time zone, instructor).
+  const detailsReady = "institution_name" in klass;
+  const [details, setDetails] = useState<ClassDetails>(() => classDetailsFrom(klass));
+  useEffect(() => { setDetails(classDetailsFrom(klass)); }, [klass]);
+  const saveDetails = async () => {
+    const problem = classDetailsError(details);
+    if (problem) return toast.error(problem);
+    try {
+      await updateClass.mutateAsync(classDetailsPayload(details));
+      toast.success("Class details saved");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save class details");
+    }
+  };
+
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -247,6 +280,23 @@ function SettingsTab({ klass }: { klass: Klass }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+      <div className="space-y-4">
+      {detailsReady && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Class details</CardTitle>
+            <CardDescription>Shown on the syllabus and course kit for this class. The province sets the regulator, helpline and legal age in lessons.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <ClassDetailsFields value={details} onChange={setDetails} idPrefix="settings" />
+            </div>
+            <Button onClick={saveDetails} disabled={updateClass.isPending}>
+              {updateClass.isPending ? "Saving…" : "Save class details"}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Class configuration</CardTitle>
@@ -283,12 +333,13 @@ function SettingsTab({ klass }: { klass: Klass }) {
           </Button>
         </CardContent>
       </Card>
+      </div>
 
       <div className="space-y-4">
         <ClassInviteCard classId={klass.id} joinCode={klass.join_code} className={klass.name} />
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Course code</CardTitle>
+            <CardTitle className="text-base">Join code</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-wrap gap-2">
@@ -296,13 +347,13 @@ function SettingsTab({ klass }: { klass: Klass }) {
                 value={customCode}
                 onChange={(e) => setCustomCode(e.target.value.toUpperCase())}
                 className="w-40 font-mono tracking-widest"
-                placeholder="SPM2020"
+                placeholder="K7XQ2M"
               />
               <Button
                 size="sm"
                 disabled={setCode.isPending || customCode === klass.join_code}
                 onClick={() => setCode.mutate(customCode, {
-                  onSuccess: () => toast.success("Course code updated"),
+                  onSuccess: () => toast.success("Join code updated"),
                   onError: (e) => toast.error(e.message),
                 })}
               >
@@ -341,6 +392,13 @@ function SettingsTab({ klass }: { klass: Klass }) {
               checked={klass.require_journal}
               onChange={(v) => toggle({ require_journal: v })}
             />
+            {"leaderboard_visible" in klass && (
+              <ToggleRow
+                label="Show leaderboard to students"
+                checked={klass.leaderboard_visible !== false}
+                onChange={(v) => toggle({ leaderboard_visible: v })}
+              />
+            )}
             <ToggleRow
               label="Archived (read-only, hidden from students)"
               checked={klass.is_archived}
@@ -529,6 +587,14 @@ function JournalTab({ bets, journal, nameByUserId }: {
   journal: Map<string, BetJournalRow>;
   nameByUserId: Map<string, string>;
 }) {
+  const [student, setStudent] = useState("all");
+  const [missingOnly, setMissingOnly] = useState(false);
+  const hasRationale = (bet: BetRow) => !!journal.get(bet.id)?.rationale?.trim();
+  const students = [...new Set(bets.map((b) => b.user_id))]
+    .map((uid) => ({ uid, name: nameByUserId.get(uid) ?? "Student" }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const shown = bets.filter((b) => (student === "all" || b.user_id === student) && (!missingOnly || !hasRationale(b)));
+
   if (bets.length === 0) {
     return (
       <Card>
@@ -541,7 +607,31 @@ function JournalTab({ bets, journal, nameByUserId }: {
 
   return (
     <div className="space-y-2">
-      {bets.map((bet) => {
+      <Card>
+        <CardContent className="flex flex-wrap items-end gap-4 py-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="jr-student" className="text-xs">Student</Label>
+            <Select value={student} onValueChange={setStudent}>
+              <SelectTrigger id="jr-student" className="w-56"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All students</SelectItem>
+                {students.map((s) => <SelectItem key={s.uid} value={s.uid}>{s.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-2 pb-2">
+            <Switch id="jr-missing" checked={missingOnly} onCheckedChange={setMissingOnly} />
+            <Label htmlFor="jr-missing" className="text-sm">Missing rationale</Label>
+          </div>
+          <span className="ml-auto pb-2 text-sm text-muted-foreground">{shown.length} of {bets.length} bet{bets.length === 1 ? "" : "s"}</span>
+        </CardContent>
+      </Card>
+      {shown.length === 0 && (
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">No bets match these filters.</CardContent>
+        </Card>
+      )}
+      {shown.map((bet) => {
         const entry = journal.get(bet.id);
         return (
           <Card key={bet.id}>

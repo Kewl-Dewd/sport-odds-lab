@@ -39,7 +39,7 @@ export const ClassInvite = ({
         </Text>
         <Button style={button} href={inviteUrl}>Join the class</Button>
         <Text style={text}>
-          Or sign in and enter this course code:
+          Or sign in and enter this join code:
         </Text>
         <Text style={code}>{joinCode}</Text>
         <Hr style={hr} />

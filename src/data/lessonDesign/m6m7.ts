@@ -19,7 +19,7 @@ export const M6_M7: Record<string, LessonDesign> = {
     taskAnswer: "The team with higher average differential is rated stronger; home advantage can be added (≈ +0.2–0.3 goals NHL, ≈ +2–3 pts NBA).",
     reflection: "What important factor does your simple model ignore?",
     quiz: [
-      q("A rating model estimates:", ["Ticket demand", "Relative team strength", "Player salaries", "TV ratings"], 1, "Ratings summarise strength."),
+      q("Your rating method estimates:", ["Ticket demand", "Relative team strength", "Player salaries", "TV ratings"], 1, "Ratings summarise strength."),
       q("Home advantage should:", ["Be ignored", "Be added as an adjustment", "Double the rating", "Only apply in playoffs"], 1, "Home teams win more often than average."),
       q("A team that is 30–20 has a win percentage of:", ["30%", "50%", "60%", "20%"], 2, "30 wins ÷ 50 games = 60%."),
     ],
@@ -30,7 +30,7 @@ export const M6_M7: Record<string, LessonDesign> = {
     taskAnswer: "Differences under ~3% are usually noise; larger gaps need a reason the market might be wrong.",
     reflection: "When your model disagrees with the market, what is the most likely explanation?",
     quiz: [
-      q("If your model says 55% and no-vig is 54%:", ["Big edge", "Within noise", "Bet max", "The market is broken"], 1, "1% is well within model error."),
+      q("If your price says 55% and no-vig is 54%:", ["Big edge", "Within noise", "Bet max", "The market is broken"], 1, "1% is well within the error of your method."),
       q("The market usually knows:", ["Less than you", "Injury news and sharp money you might not", "Nothing", "Only the score"], 1, "Markets aggregate lots of information."),
       q("You should bet when:", ["Any difference exists", "Your edge exceeds the vig and your error", "You feel lucky", "The team is popular"], 1, "An edge must beat both margin and uncertainty."),
     ],
@@ -47,14 +47,14 @@ export const M6_M7: Record<string, LessonDesign> = {
     ],
   },
   "why-models-fail-sample-size-overfitting-and-vari": {
-    objectives: ["Define overfitting.", "Explain how sample size limits model confidence."],
-    task: "Name one variable you could add to your model and explain how it might overfit.",
+    objectives: ["Explain what reading too much into a few games means.", "Explain how a small sample limits how sure you can be of your method."],
+    task: "Name one rule you could add to your method and explain how it might be reading too much into a few games.",
     taskAnswer: "E.g. 'record on Tuesdays' — fits past noise, won't predict future results.",
-    reflection: "How would you test whether your model works on new games?",
+    reflection: "How would you test whether your method works on new games?",
     quiz: [
-      q("Overfitting means:", ["The model fits noise in past data", "The model is too simple", "The model is perfect", "Too few teams"], 0, "Overfit models perform poorly on new data."),
-      q("A good test of a model:", ["Same data it was built on", "Out-of-sample games", "Friends' opinions", "One game"], 1, "Test on data the model hasn't seen."),
-      q("More variables always:", ["Improve predictions", "Can increase overfitting risk", "Remove variance", "Beat the market"], 1, "Complexity can capture noise."),
+      q("Reading too much into a few games means:", ["Your method fits noise in past results", "Your method is too simple", "Your method is perfect", "Too few teams"], 0, "A method built on noise does poorly on new games."),
+      q("A good test of your price:", ["The same games it was built on", "New games your method has not seen", "Friends' opinions", "One game"], 1, "Test your price on games your method hasn't seen."),
+      q("More rules always:", ["Improve your picks", "Can raise the risk of reading too much into a few games", "Remove variance", "Beat the market"], 1, "Extra rules can fit noise."),
     ],
   },
   "assignment-model-vs-market-report": {

@@ -18,7 +18,7 @@ import { useCompleteLesson, useMyCourseworkProgress } from "@/features/coursewor
 import { lessonDesign, moduleQuiz, moduleQuizKey } from "@/data/lessonDesign";
 import { LEGACY_TOPICS, findCurriculumModule } from "@/data/curriculum";
 import { useClassSettings } from "@/hooks/useClassSettings";
-import { NO_PROVINCE_NOTE, fillDesign, fillPlaceholders, fillQuiz, needsProvinceNote } from "@/lib/classSettings";
+import { fillDesign, fillPlaceholders, fillQuiz } from "@/lib/classSettings";
 import { useMyQuizBest } from "@/hooks/useQuizzes";
 import { LessonActivities, LessonObjectives } from "@/components/learn/LessonDesignBlocks";
 import { QuizCard } from "@/components/learn/QuizCard";
@@ -50,7 +50,6 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
         title: fillPlaceholders(builtIn?.title ?? lesson.title, settings),
         estimated_minutes: builtIn?.minutes ?? lesson.estimated_minutes,
         body_md: fillPlaceholders(body, settings),
-        provinceNote: needsProvinceNote(body ?? "", settings),
       };
     }),
     [isDefaultCourse, storedLessons, settings],
@@ -148,7 +147,7 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
       <CardContent className="space-y-3">
         {compact && !activeEnrollment ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            You&apos;re not enrolled yet. <Link to="/join" className="text-primary underline">Enter your course code</Link>.
+            You&apos;re not enrolled yet. <Link to="/join" className="text-primary underline">Enter your join code</Link>.
           </p>
         ) : classId && isLoading ? (
           <p className="py-6 text-center text-sm text-muted-foreground">Loading your modules…</p>
@@ -212,7 +211,6 @@ export function AssignedLearning({ compact = false }: { compact?: boolean }) {
                             </summary>
                             <div className="mt-3 space-y-3 border-t pt-3">
                               {(() => { const design = lessonDesign(lesson.curriculum_key); return design ? <LessonObjectives design={fillDesign(design, settings)} /> : null; })()}
-                              {lesson.provinceNote && <p className="text-sm font-medium">{NO_PROVINCE_NOTE}</p>}
                               {lesson.body_md && <LessonMarkdown body={lesson.body_md} />}
                               {lesson.url && (
                                 <a href={lesson.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-sm text-primary underline">

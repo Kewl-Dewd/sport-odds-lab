@@ -1,3 +1,4 @@
+import { classDetailsLine } from "@/components/classes/ClassDetailsFields";
 import { BookOpen, CalendarDays, ClipboardCheck } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -22,11 +23,12 @@ export function StudentCourseOverview({ showSchedule = true }: { showSchedule?: 
             <BookOpen className="h-5 w-5 text-primary" /> Sport Betting Markets: Pricing, Risk and Analysis
           </CardTitle>
           <CardDescription>15 weeks · simulated funds only · grades reward analysis, never winnings</CardDescription>
+          {classDetailsLine(activeEnrollment?.klass) && <CardDescription>{classDetailsLine(activeEnrollment?.klass)}</CardDescription>}
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           <p>
             Run positions against a classroom sportsbook using live market prices. Learn how odds are set,
-            how a book earns its margin, how Canadian markets are regulated, and how to evaluate forecasts.
+            how a book earns its margin, how Canadian markets are regulated, and how to compare your own picks with the market.
           </p>
           <div>
             <h3 className="mb-2 font-semibold">What you will learn</h3>

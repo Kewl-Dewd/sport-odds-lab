@@ -50,3 +50,12 @@ export function parlayEdge(legs: { decimal: number; overround: number }[]) {
   const parlayEdge = 1 - fairProb * parlayDecimal;
   return { legEdges, parlayDecimal, fairProb, parlayEdge };
 }
+
+/** Implied chances (in percent) of two American prices, their total and the vig, e.g. -150 / +130 -> 60.0 + 43.5 = 103.5, vig 3.5. */
+export function twoWayVig(americanA: number, americanB: number) {
+  const implied = (a: number) => 100 / americanToDecimal(a);
+  const impliedA = implied(americanA);
+  const impliedB = implied(americanB);
+  const total = impliedA + impliedB;
+  return { impliedA, impliedB, total, vig: total - 100 };
+}

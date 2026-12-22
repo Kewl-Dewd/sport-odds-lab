@@ -22,14 +22,17 @@ export interface BalanceTotals {
   openStake: number;
   /** Stake plus profit that open bets would return if every one won. */
   openPotentialPayout: number;
-  /** Stakes on bets that have a result (won, lost, push, void). */
+  /** Stakes on bets that have a result (won, lost, push). Void bets are not counted. */
   settledStake: number;
-  /** Money returned on settled bets: stake plus profit on wins, stake on pushes and voids. */
+  /** Money returned on settled bets: stake plus profit on wins, stake on pushes. */
   settledReturned: number;
   betCount: number;
   settledCount: number;
   wins: number;
   losses?: number;
+  pushes?: number;
+  /** Void bets: the stake came back, and they count in no record, win rate or ROI. */
+  voids?: number;
 }
 
 export interface Balance {
@@ -50,6 +53,8 @@ export interface Balance {
   settledCount: number;
   wins: number;
   losses: number;
+  pushes: number;
+  voids: number;
   /** Settled profit ÷ settled stakes, in percent. Null until a bet settles. */
   roiPct: number | null;
   /** Settled profit ÷ settled bets. Null until a bet settles. */
@@ -104,6 +109,8 @@ export function computeBalance(t: BalanceTotals): Balance {
     settledCount: t.settledCount,
     wins: t.wins,
     losses,
+    pushes: t.pushes ?? 0,
+    voids: t.voids ?? 0,
     roiPct: t.settledStake > 0 ? (settledPnl / t.settledStake) * 100 : null,
     profitPerBet: t.settledCount > 0 ? settledPnl / t.settledCount : null,
     winRatePct: t.wins + losses > 0 ? (t.wins / (t.wins + losses)) * 100 : null,
@@ -121,18 +128,24 @@ export function totalsFromBets(bets: BalanceBet[], startingBankroll: number): Ba
     settledCount: 0,
     wins: 0,
     losses: 0,
+    pushes: 0,
+    voids: 0,
   };
   for (const b of bets) {
     const stake = num(b.stake);
     if (isOpenStatus(b.status)) {
       t.openStake += stake;
       t.openPotentialPayout += potentialPayoutOf(b);
+    } else if (b.status === "void") {
+      // Voided: the stake is back in cash and the bet counts in no record.
+      t.voids = (t.voids ?? 0) + 1;
     } else {
       t.settledStake += stake;
       t.settledReturned += returnedOf(b);
       t.settledCount += 1;
       if (b.status === "won") t.wins += 1;
       if (b.status === "lost") t.losses = (t.losses ?? 0) + 1;
+      if (b.status === "push") t.pushes = (t.pushes ?? 0) + 1;
     }
   }
   return t;

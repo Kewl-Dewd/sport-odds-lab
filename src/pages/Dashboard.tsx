@@ -157,7 +157,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent className="pt-3">
             {scopedTopMovers.length === 0 ? (
-              <p className="text-xs text-muted-foreground py-6 text-center font-mono">Biggest line moves from the live feed today.</p>
+              <p className="text-xs text-muted-foreground py-6 text-center font-mono">No big price changes today.</p>
             ) : (
               <div className="divide-y divide-border/60 font-mono text-xs">
                 {scopedTopMovers.map((m, i) => (

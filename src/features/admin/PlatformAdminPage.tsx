@@ -26,6 +26,8 @@ export default function PlatformAdminPage() {
 
   const instructors = directory.filter((u) => u.role === "instructor");
   const students = directory.filter((u) => u.role !== "instructor");
+  // Students must be in a class to bet; these accounts have not joined one yet.
+  const unenrolled = students.filter((u) => !u.is_admin && Number(u.classes_joined) === 0);
   const totalBets = directory.reduce((sum, u) => sum + Number(u.bets_placed), 0);
 
   const filtered = useMemo(() => {
@@ -75,6 +77,7 @@ export default function PlatformAdminPage() {
         <TabsList>
           <TabsTrigger value="people">People</TabsTrigger>
           <TabsTrigger value="classes">All classes</TabsTrigger>
+          <TabsTrigger value="unenrolled">Students not in a class ({unenrolled.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="people" className="mt-4 space-y-3">
@@ -159,6 +162,43 @@ export default function PlatformAdminPage() {
               </CardContent>
             </Card>
           )}
+        </TabsContent>
+        <TabsContent value="unenrolled" className="mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Students not in a class</CardTitle>
+              <CardDescription>
+                These students signed up without a join code. They see a screen asking for one before they can open Markets or place a bet.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {unenrolled.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">Every student is in a class.</p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Student</TableHead>
+                      <TableHead>Signed up</TableHead>
+                      <TableHead className="text-right">Bets</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {unenrolled.map((u) => (
+                      <TableRow key={u.user_id}>
+                        <TableCell>
+                          <div className="font-medium">{u.display_name ?? "—"}</div>
+                          <div className="text-xs text-muted-foreground">{u.email}</div>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{new Date(u.joined_at).toLocaleDateString()}</TableCell>
+                        <TableCell className="text-right">{u.bets_placed}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

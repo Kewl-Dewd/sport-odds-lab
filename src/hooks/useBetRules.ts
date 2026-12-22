@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useActiveClass } from "@/context/ClassContext";
+import { useAuth } from "@/context/AuthContext";
 import { useStudentBook } from "@/hooks/useStudentBook";
 import { useLearningGate } from "@/hooks/useLearningGate";
 import { useMyJournal } from "@/features/journal/useJournal";
@@ -19,6 +20,9 @@ export function useBetRules() {
   const { data: journal } = useMyJournal();
   const { data: rounds = [] } = useRounds(klass?.id);
   const navigate = useNavigate();
+  const { isInstructorAccount, isPlatformAdminAccount } = useAuth();
+  // Students must be in a class to bet; instructors and admins previewing are not held to it.
+  const needsClass = !isInstructorAccount && !isPlatformAdminAccount;
 
   const check = useCallback(
     (stake: number, sport?: string | null): BetBlock | null => {
@@ -35,9 +39,10 @@ export function useBetRules() {
         windows: rounds,
         gateAcknowledged: gate.acknowledged,
         gateExempt: gate.exempt,
+        needsClass,
       });
     },
-    [klass, book.bets, journal, rounds, gate.acknowledged, gate.exempt],
+    [klass, book.bets, journal, rounds, gate.acknowledged, gate.exempt, needsClass],
   );
 
   /** Shows the reason as a message (with a link when there is one). Returns true when blocked. */

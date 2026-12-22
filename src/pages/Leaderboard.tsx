@@ -3,6 +3,7 @@ import { Trophy, Medal, TrendingUp, Target, Zap, Gauge } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useActiveClass } from "@/context/ClassContext";
+import { useAuth } from "@/context/AuthContext";
 import { useClassStandings, type StandingEntry as StandingRow } from "@/hooks/useStudentBook";
 import { money, signedMoney, signedPct } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -27,12 +28,18 @@ const rankIcon = (rank: number) => {
 // ROI and profit per bet count settled bets only — open stakes are not losses.
 const perBet = (e: StandingRow) => e.balance.profitPerBet ?? 0;
 const winRate = (e: StandingRow) =>
-  Number(e.settled_count) > 0 ? (Number(e.wins) / Number(e.settled_count)) * 100 : null;
+  e.losses != null
+    ? e.balance.winRatePct
+    : Number(e.settled_count) > 0 ? (Number(e.wins) / Number(e.settled_count)) * 100 : null;
 
 export default function Leaderboard() {
   const { activeEnrollment } = useActiveClass();
   const { data: standings, isLoading } = useClassStandings();
   const [board, setBoard] = useState<Board>("bankroll");
+  const { user, isInstructorAccount, isPlatformAdminAccount } = useAuth();
+  // "Show leaderboard to students" off: students see a note; the instructor still sees the standings.
+  const isStaff = isInstructorAccount || isPlatformAdminAccount || activeEnrollment?.klass.owner_id === user?.id;
+  const hiddenFromStudents = activeEnrollment?.klass.leaderboard_visible === false && !isStaff;
 
   const entries = useMemo(() => {
     const rows = [...standings];
@@ -66,10 +73,18 @@ export default function Leaderboard() {
           Class Standings
         </h1>
         <p className="text-xs sm:text-sm font-mono text-muted-foreground mt-1">
-          {activeEnrollment?.klass.name ?? "Classroom Arena"} · Graded simulation performance
+          {activeEnrollment?.klass.name ?? "Classroom Arena"} · For fun only. Your grade comes from quizzes, journals and projects, not your bankroll.
         </p>
       </div>
 
+      {hiddenFromStudents && (
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            Your instructor has turned off the leaderboard for this class.
+          </CardContent>
+        </Card>
+      )}
+      {!hiddenFromStudents && <>
       {/* Metric Selector Buttons */}
       <div className="flex flex-wrap gap-2">
         {boards.map((b) => (
@@ -149,7 +164,7 @@ export default function Leaderboard() {
                         <td className="py-3">{rankIcon(i + 1)}</td>
                         <td className="py-3 font-semibold font-sans text-foreground text-xs">{e.display_name}</td>
                         <td className="py-3 text-right font-bold text-foreground">{money(e.bankroll, 0)}</td>
-                        <td className={cn("py-3 text-right font-bold", Number(e.roi_pct) >= 0 ? "price-up" : "price-down")}>
+                        <td className={cn("py-3 text-right font-bold", e.balance.roiPct === null ? "text-muted-foreground" : Number(e.roi_pct) >= 0 ? "price-up" : "price-down")}>
                           {e.balance.roiPct === null ? "—" : signedPct(e.roi_pct)}
                         </td>
                         <td className="py-3 text-right text-muted-foreground">{e.bet_count}</td>
@@ -165,6 +180,7 @@ export default function Leaderboard() {
           )}
         </CardContent>
       </Card>
+      </>}
     </div>
   );
 }

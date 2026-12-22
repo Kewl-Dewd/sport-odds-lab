@@ -1,6 +1,9 @@
 import { formatGameTime } from "@/lib/gameTime";
 import { useState, useMemo, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, Navigate } from "react-router-dom";
+import { MAJOR_LEAGUES } from "@/lib/liveBoard";
+import { useBoardLeagues } from "@/features/classes/useBoardLeagues";
+import { GAME_GONE_NOTICE, OLD_LINK_NOTICE, leagueOfMarketId } from "@/lib/marketIds";
 import {
   ArrowLeft, Clock, BarChart3, TrendingUp, TrendingDown,
   Activity, Users as UsersIcon, Gauge, ArrowUpDown, Settings2,
@@ -33,9 +36,23 @@ type OutcomeSort = "price-desc" | "price-asc" | "name" | "change";
 
 export default function MarketDetail() {
   const { id } = useParams<{ id: string }>();
-  const { getMarket, getHolding, trades, ethicsSettings } = useMarket();
+  const { getMarket, getHolding, trades, ethicsSettings, loadLiveMarkets, liveBoardLoading } = useMarket();
   const { educationEnabled, mode, pushNudge } = useEducation();
   const market = getMarket(id ?? "");
+
+  // Opened from a link or after a refresh: the board has not loaded yet, so
+  // load it once and find the game by its stable id.
+  const { leagues: boardLeagues } = useBoardLeagues();
+  const linkLeague = leagueOfMarketId(id, MAJOR_LEAGUES.map((l) => l.league));
+  const [boardChecked, setBoardChecked] = useState(false);
+  const boardKey = boardLeagues.join(",");
+  useEffect(() => {
+    if (market || !linkLeague || boardChecked) return;
+    let cancelled = false;
+    void loadLiveMarkets(boardKey.split(",")).finally(() => { if (!cancelled) setBoardChecked(true); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [market, linkLeague, boardChecked, boardKey]);
 
   const [tradeModal, setTradeModal] = useState<{
     open: boolean;
@@ -73,6 +90,14 @@ export default function MarketDetail() {
       default: return items;
     }
   }, [market, outcomeSort, analytics]);
+
+  if (!market && linkLeague && (!boardChecked || liveBoardLoading)) {
+    return <div className="container py-16 text-center font-mono text-sm text-muted-foreground">Loading game…</div>;
+  }
+  if (!market && id) {
+    // An old link, or a game that has left the board: send the student to the board.
+    return <Navigate to="/markets" replace state={{ notice: linkLeague ? GAME_GONE_NOTICE : OLD_LINK_NOTICE }} />;
+  }
 
   if (!market) {
     return (

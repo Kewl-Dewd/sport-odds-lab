@@ -31,6 +31,8 @@ import {
 } from "@/lib/tradingEngine";
 import type { PricingEngineType } from "@/lib/pricing";
 import { loadLiveBoard, DEFAULT_BOARD_LEAGUES } from "@/lib/liveBoard";
+import { isOldMarketId, stableMarketId } from "@/lib/marketIds";
+import { readSavedBoard, saveBoard } from "@/lib/savedBoard";
 import { toast } from "sonner";
 // Demo data generator removed — app ships empty for production use.
 import type {
@@ -1211,99 +1213,120 @@ export function MarketProvider({ children }: { children: ReactNode }) {
 
   const loadLiveMarkets = useCallback(async (leagues?: string[]) => {
     const enabled = leagues?.length ? leagues : DEFAULT_BOARD_LEAGUES;
+    const isFeed = (m: Market) => m.metadata?.dataSource === "odds-api";
+    const inLeagues = (m: Market) => enabled.includes(m.metadata?.externalLeague ?? "");
     setLiveBoardLoading(true);
     setLiveBoardError(null);
+    // Show the last saved board straight away; the feed syncs behind it.
+    setMarkets((prev) => {
+      if (prev.some(isFeed)) return prev;
+      const saved = readSavedBoard().filter(inLeagues);
+      return saved.length > 0 ? [...saved, ...prev] : prev;
+    });
     try {
       const games = await loadLiveBoard({ leagues: enabled });
-      // Drop any previously loaded feed markets outside the enabled leagues
-      // (e.g. minor/international leagues pulled by older versions).
-      setMarkets((prev) =>
-        prev.filter(
-          (m) =>
-            m.metadata?.dataSource !== "odds-api" ||
-            enabled.includes(m.metadata?.externalLeague ?? ""),
-        ),
-      );
-      if (games.length === 0) {
-        setLiveBoardError("No games on the board for today in the selected leagues.");
-        return;
-      }
-      setMarkets((prev) => {
-        const existing = new Set(
-          prev.map((m) => m.metadata?.externalEventId).filter(Boolean) as string[],
-        );
-        const created: Market[] = [];
-        for (const g of games) {
-          const extId = String(g.event.id);
-          if (existing.has(extId)) continue;
-          const names = Object.keys(g.moneyline);
-          const id = `m-${crypto.randomUUID().slice(0, 8)}`;
-          const lines: SportsbookLine[] = g.lines.map((l, i) => ({
-            id: `${id}-l${i + 1}`,
-            kind: l.kind,
-            label: l.label,
-            decimalOdds: l.decimalOdds,
-            point: l.point,
-            side: l.side,
-          }));
-
-          created.push({
-            id,
-            classroomId: activeClassroomId,
-            title: `${g.event.home} vs ${g.event.away}`,
-            league: g.event.league?.name ?? g.event.sport?.name ?? "Live",
-            sport: g.event.sport?.name ?? "Sports",
-            status: "open",
-            startTime: g.event.date,
-            closeTime: null,
-            description: `${g.event.league?.name ?? "Fixture"} — live moneyline odds from odds-api.io.`,
-            outcomes: names.map((name, i) => ({
-              id: `${id}-o${i + 1}`,
-              name,
-              // Vig-inclusive price straight from the book's decimal odds:
-              // 1 / decimal. The set sums above 1.00 — that overround is the vig.
-              price: Math.min(
-                0.99,
-                Math.max(
-                  0.01,
-                  g.moneyline[name] > 1
-                    ? 1 / g.moneyline[name]
-                    : g.implied[name] ?? 1 / names.length,
-                ),
+      // Each game's id comes from its league and its id in the odds feed, so
+      // the same game keeps the same link on every sync.
+      const fresh: Market[] = games.map((g) => {
+        const extId = String(g.event.id);
+        const names = Object.keys(g.moneyline);
+        const id = stableMarketId(g.event.league?.slug, extId);
+        const lines: SportsbookLine[] = g.lines.map((l) => ({
+          id: `${id}-${l.kind}-${l.side}`,
+          kind: l.kind,
+          label: l.label,
+          decimalOdds: l.decimalOdds,
+          point: l.point,
+          side: l.side,
+        }));
+        return {
+          id,
+          classroomId: activeClassroomId,
+          title: `${g.event.home} vs ${g.event.away}`,
+          league: g.event.league?.name ?? g.event.sport?.name ?? "Live",
+          sport: g.event.sport?.name ?? "Sports",
+          status: "open",
+          startTime: g.event.date,
+          closeTime: null,
+          description: `${g.event.league?.name ?? "Fixture"} — live moneyline odds from odds-api.io.`,
+          outcomes: names.map((name, i) => ({
+            id: `${id}-o${i + 1}`,
+            name,
+            // Vig-inclusive price straight from the book's decimal odds:
+            // 1 / decimal. The set sums above 1.00 — that overround is the vig.
+            price: Math.min(
+              0.99,
+              Math.max(
+                0.01,
+                g.moneyline[name] > 1
+                  ? 1 / g.moneyline[name]
+                  : g.implied[name] ?? 1 / names.length,
               ),
-            })),
-            config: {
-              engineType: "fixed-odds",
-              liquidityParameter: DEFAULT_LIQUIDITY,
-              maxTradeSize: DEFAULT_MAX_TRADE_SIZE,
-              priceFloor: PRICE_FLOOR,
-              priceCeiling: PRICE_CEILING,
-              transactionFeePct: 0,
-              spread: 0,
-            },
-            resolvedOutcomeId: null,
-            settlementResult: null,
-            createdAt: new Date().toISOString(),
-            sportsbook: {
-              enabled: true,
-              source: "odds-api",
-              lastUpdated: new Date().toISOString(),
-              lines,
-            },
-            metadata: {
-              category: "game-winner",
-              difficultyLevel: "beginner",
-              eventDate: g.event.date,
-              teamNames: [g.event.home, g.event.away],
-              dataSource: "odds-api",
-              externalEventId: extId,
-              externalSport: g.event.sport?.slug,
-              externalLeague: g.event.league?.slug,
-            },
+            ),
+          })),
+          config: {
+            engineType: "fixed-odds",
+            liquidityParameter: DEFAULT_LIQUIDITY,
+            maxTradeSize: DEFAULT_MAX_TRADE_SIZE,
+            priceFloor: PRICE_FLOOR,
+            priceCeiling: PRICE_CEILING,
+            transactionFeePct: 0,
+            spread: 0,
+          },
+          resolvedOutcomeId: null,
+          settlementResult: null,
+          createdAt: new Date().toISOString(),
+          sportsbook: {
+            enabled: true,
+            source: "odds-api",
+            lastUpdated: new Date().toISOString(),
+            lines,
+          },
+          metadata: {
+            category: "game-winner",
+            difficultyLevel: "beginner",
+            eventDate: g.event.date,
+            teamNames: [g.event.home, g.event.away],
+            dataSource: "odds-api",
+            externalEventId: extId,
+            externalSport: g.event.sport?.slug,
+            externalLeague: g.event.league?.slug,
+          },
+        } as Market;
+      });
+      const freshById = new Map(fresh.map((m) => [m.id, m]));
+      const stale = (m: Market) => new Date(m.startTime).getTime() < Date.now() - 3 * 60 * 60 * 1000;
+
+      setMarkets((prev) => {
+        const kept: Market[] = [];
+        const seen = new Set<string>();
+        for (const m of prev) {
+          if (!isFeed(m)) { kept.push(m); continue; }
+          // Drop feed games outside the enabled leagues, and games the feed no
+          // longer lists once they are over.
+          if (!inLeagues(m)) continue;
+          const update = freshById.get(m.id);
+          if (!update) { if (!stale(m) && !isOldMarketId(m.id)) kept.push(m); continue; }
+          seen.add(m.id);
+          // Same game, new prices: keep the market (and its status) and refresh the lines.
+          kept.push({
+            ...m,
+            title: update.title,
+            startTime: update.startTime,
+            outcomes: update.outcomes,
+            sportsbook: m.sportsbook
+              ? { ...m.sportsbook, lines: update.sportsbook!.lines, lastUpdated: update.sportsbook!.lastUpdated }
+              : update.sportsbook,
+            metadata: { ...m.metadata, ...update.metadata },
           } as Market);
         }
-        return created.length > 0 ? [...created, ...prev] : prev;
+        const next = [...fresh.filter((m) => !seen.has(m.id)), ...kept];
+        saveBoard(next.filter(isFeed));
+        return next;
       });
+      if (games.length === 0) {
+        setLiveBoardError("No games on the board for today in the selected leagues.");
+      }
     } catch (e) {
       setLiveBoardError(e instanceof Error ? e.message : "Failed to load live odds");
     } finally {

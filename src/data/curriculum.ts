@@ -569,12 +569,12 @@ Goal or run differential, home/away, rest days, back-to-backs, starting goalie o
       },
       {
         key: "building-a-simple-rating-model",
-        title: "Building a simple rating model",
+        title: "Rating teams from their results",
         minutes: 4,
         kind: "lesson",
         body: `## A team rating in a spreadsheet
 
-A rating is one number per team that says how strong it has been so far. Two simple ways to make one:
+A rating is one number per team that says how strong it has been so far. Get the wins, losses and scores from the league's own standings page. Two simple ways to make one:
 
 ### Option 1: Win percentage
 1. For each team, divide wins by games played. A team that is 30–20 has a rating of **60%**.
@@ -587,12 +587,12 @@ Average goal (or run, or point) difference per game. A team that scores 3.2 and 
 To turn a margin into a chance of winning, look at past games: "teams that were about half a goal better won roughly X% of the time."
 
 ### Turning it into a forecast
-Your rating gives you a probability, for example 58%. Enter it as your **forecast** on the bet slip. The app then shows how your number compares with the market price.
+Your rating gives you a probability, for example 58%. Write your fair price in your journal entry for the bet.
 
 ### Keep it simple
 A rating with three inputs that you understand beats one with thirty you can't explain. Write down your rules **before** you look at tonight's odds.
 
-**Sources:** official league standings; sports-reference.com.`,
+**Sources:** the league's own standings page.`,
       },
       {
         key: "comparing-your-model-to-the-market",
@@ -651,17 +651,17 @@ If most of the money comes in on one team, the book is exposed: it loses heavily
       },
       {
         key: "why-models-fail-sample-size-overfitting-and-vari",
-        title: "Why models fail: sample size, overfitting and variance",
+        title: "Why good-looking picks fail: small samples and luck",
         minutes: 4,
         kind: "lesson",
-        body: `## Three ways a good-looking model fools you
+        body: `## Three ways a good-looking pick fools you
 
 ### 1. Sample size
 A bettor who wins 55% of 40 bets could easily be a 50% bettor who had a lucky month. With only 40 bets, luck alone can move a win rate up or down by about 8 points. You need **hundreds to thousands** of bets before a small edge can be told apart from luck.
 
-### 2. Overfitting
-If you add enough rules ("home teams on Tuesdays after a loss when it snows…"), any model can fit past results perfectly. It is memorizing noise, not learning patterns.
-**Defences:** few inputs, decide the rules before testing, and always test on games the model has never seen (out-of-sample).
+### 2. Reading too much into a few games
+If you add enough rules ("home teams on Tuesdays after a loss when it snows…"), your method can fit past results perfectly. It is memorizing noise, not learning patterns.
+**Defences:** few inputs, decide the rules before testing, and always test your price on new games your method has never seen.
 
 ### 3. Variance
 Even a correct 55% forecast loses 45% of the time. Losing streaks of 6–8 bets are normal over a season. Results swing much more than skill does, which is why this class grades **your reasoning and journal** rather than profit.
@@ -671,7 +671,7 @@ Even a correct 55% forecast loses 45% of the time. Losing streaks of 6–8 bets 
 - **Survivorship bias:** only studying "systems" that happened to work.
 - **The market adapts:** once an edge is public, prices adjust and it disappears.
 
-**Take-away:** be suspicious of any model that looks great on past data. Judge it by its performance on future games.
+**Take-away:** be suspicious of any method that looks great on past results. Judge your price by how it does on future games.
 
 **Sources:** Wikipedia, "Overfitting", "Law of large numbers" and "Gambler's fallacy" (CC BY-SA).`,
       },

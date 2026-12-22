@@ -41,7 +41,7 @@ export function MarketNewsFeed({ marketId }: { marketId?: string }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-xs text-muted-foreground py-4 text-center">No news yet.</p>
+          <p className="text-xs text-muted-foreground py-4 text-center">No class news yet. Your instructor&apos;s announcements will show here.</p>
         </CardContent>
       </Card>
     );

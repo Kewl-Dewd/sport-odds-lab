@@ -68,7 +68,7 @@ export function StudentCourseworkPanel() {
         {!activeEnrollment ? (
           <p className="text-sm text-muted-foreground py-6 text-center">
             You&apos;re not enrolled yet.{" "}
-            <Link to="/join" className="text-primary underline">Enter your course code</Link>.
+            <Link to="/join" className="text-primary underline">Enter your join code</Link>.
           </p>
         ) : isLoading ? (
           <p className="text-sm text-muted-foreground py-6 text-center">Loading coursework…</p>

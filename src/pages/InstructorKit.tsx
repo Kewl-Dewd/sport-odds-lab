@@ -1,5 +1,6 @@
 // Instructor course kit: printable 15-week syllabus, weekly lecture slide
 // outlines, quiz/task answer keys and project rubrics.
+import { classDetailsLine } from "@/components/classes/ClassDetailsFields";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,11 +58,12 @@ export default function InstructorKit() {
             <CardHeader>
               <CardTitle>Sport Betting Markets: Pricing, Risk and Analysis</CardTitle>
               <CardDescription>15-week course · Delivered with Sports Market Lab (simulated funds only)</CardDescription>
+              {classDetailsLine(classes[0]) && <CardDescription>{classDetailsLine(classes[0])}</CardDescription>}
             </CardHeader>
             <CardContent className="space-y-5 text-sm">
               <section>
                 <h3 className="mb-1 font-semibold">Course description</h3>
-                <p>Students run positions against a classroom sportsbook that uses live market prices, learning how odds are set, how a book earns its margin, how the Canadian and provincial markets are regulated, and how to evaluate forecasts against the market. Grades reward analysis (forecast accuracy, closing line value, journals, projects), never winnings.</p>
+                <p>Students run positions against a classroom sportsbook that uses live market prices, learning how odds are set, how a book earns its margin, how the Canadian and provincial markets are regulated, and how to compare their own picks with the market. Grades reward analysis (quizzes, journals and projects), never winnings.</p>
               </section>
               <section>
                 <h3 className="mb-1 font-semibold">Course learning outcomes</h3>
@@ -94,7 +96,7 @@ export default function InstructorKit() {
               </section>
               <section>
                 <h3 className="mb-1 font-semibold">Academic integrity</h3>
-                <p>Forecasts, journal entries and projects must be your own work. Discussing markets is encouraged; copying another student's forecasts or reflections is not.</p>
+                <p>Picks, journal entries and projects must be your own work. Discussing markets is encouraged; copying another student's picks or reflections is not.</p>
               </section>
             </CardContent>
           </Card>

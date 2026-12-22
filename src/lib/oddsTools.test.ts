@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { americanToDecimal, decimalToAmerican, noVigTwoWay, parlayEdge, decimalToFractional } from "./oddsTools";
+import { americanToDecimal, decimalToAmerican, noVigTwoWay, parlayEdge,
+  twoWayVig, decimalToFractional } from "./oddsTools";
 
 describe("oddsTools", () => {
   it("converts American to decimal", () => {
@@ -28,5 +29,13 @@ describe("oddsTools", () => {
     expect(r.legEdges[0]).toBeCloseTo(0.0455, 3);
     expect(r.parlayEdge).toBeCloseTo(1 - (1 / 1.0476) ** 3, 4);
     expect(r.parlayEdge).toBeGreaterThan(r.legEdges[0] * 2.5);
+  });
+
+  it("works out implied chances and vig for a two-way price", () => {
+    const v = twoWayVig(-150, 130);
+    expect(v.impliedA.toFixed(1)).toBe("60.0");
+    expect(v.impliedB.toFixed(1)).toBe("43.5");
+    expect(v.total.toFixed(1)).toBe("103.5");
+    expect(v.vig.toFixed(1)).toBe("3.5");
   });
 });
